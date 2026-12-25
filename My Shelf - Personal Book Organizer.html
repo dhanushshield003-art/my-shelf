@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>My Shelf — Personal Book Organizer</title>
+
+  <style>
+    /* ==================== DESIGN TOKENS & RESET ==================== */
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #0d5e58;
+      --primary-light: #e6f4f1;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --info: #0284c7;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Tamil', sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: 84px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== TOP HEADER ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #0f172a;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      background: transparent;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: #e2e8f0;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: #94a3b8;
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      background: #f1f5f9;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-input:focus {
+      background: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+    }
+
+    /* Filter Bars */
+    .filters-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
+
+    .filter-divider {
+      color: #cbd5e1;
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: #f1f5f9;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+
+    .pill-sm {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: transparent;
+      color: #64748b;
+    }
+
+    .pill-sm.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .main-content {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 300px;
+      margin: 0 auto 20px;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ==================== BOOK GRID & LIST ==================== */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .books-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .books-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .book-card-grid {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .cover-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #e2e8f0;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-fallback {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #0f766e, #134e4a);
+      color: #fff;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-fallback-title {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cover-fallback-author {
+      font-size: 9.5px;
+      color: #ccfbf1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .badge-cover-tl {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+    }
+
+    .badge-cover-br {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+    }
+
+    .badge-read { background: rgba(5, 150, 105, 0.92); color: #fff; }
+    .badge-reading { background: rgba(2, 132, 199, 0.92); color: #fff; }
+    .badge-unread { background: rgba(30, 41, 59, 0.78); color: #fff; }
+    .badge-lent { background: #f59e0b; color: #fff; }
+    .badge-soft { background: #f1f5f9; color: #475569; font-weight: 600; }
+    .badge-teal { background: var(--primary-light); color: var(--primary); }
+
+    .grid-title {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .grid-author {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* List View */
+    .books-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .book-card-list {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .book-card-list.overdue {
+      border-color: #f87171;
+      background: #fffafa;
+    }
+
+    .list-cover {
+      width: 50px;
+      height: 74px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+
+    .list-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .list-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .list-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-author {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .list-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    /* ==================== STATS ==================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    /* ==================== FLOATING ACTION BUTTON ==================== */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 78px;
+      z-index: 40;
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.38);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.92);
+      background: var(--primary-dark);
+    }
+
+    /* ==================== BOTTOM NAVIGATION ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      height: 64px;
+    }
+
+    .bottom-nav-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 8px;
+      right: calc(50% - 20px);
+      background: #f59e0b;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* ==================== MODALS & BOTTOM SHEETS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px 24px;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Sheet Options */
+    .sheet-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      text-align: left;
+      margin-bottom: 10px;
+      transition: background 0.15s;
+    }
+
+    .sheet-option:active {
+      background: var(--primary-light);
+    }
+
+    .sheet-option-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cover-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cover-preview-thumb {
+      width: 56px;
+      height: 84px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .cover-preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .alert-info {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Scanner */
+    .scanner-box {
+      width: 100%;
+      min-height: 220px;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    #qr-reader {
+      width: 100%;
+    }
+
+    .scanner-fallback-msg {
+      padding: 20px;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid var(--primary);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Segmented Status Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      max-width: 90vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">My Shelf</div>
+            <div id="header-book-count" class="brand-sub">0 Books</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-view-toggle" class="icon-btn" type="button" title="Switch Grid / List View" aria-label="Switch View"></button>
+          <button id="btn-open-settings" class="icon-btn" type="button" title="Settings & Backup" aria-label="Settings">
+            <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-wrap">
+        <span class="search-icon">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </span>
+        <input id="search-input" class="search-input" type="text" placeholder="Search title, author, ISBN, shelf... (தமிழ் / English)" />
+        <button id="btn-clear-search" class="search-clear hidden" type="button" aria-label="Clear search">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Bars (Visible on Library tab) -->
+    <div id="library-filters" class="filters-wrap">
+      <div id="shelf-pills" class="filter-row"></div>
+      <div class="filter-row">
+        <span class="filter-label">Status:</span>
+        <div id="status-pills" style="display:flex;gap:4px;"></div>
+        <span class="filter-divider">|</span>
+        <span class="filter-label">Lang:</span>
+        <div id="lang-pills" style="display:flex;gap:4px;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content">
+    <!-- Tab 1: Library -->
+    <section id="tab-library">
+      <div id="library-content"></div>
+    </section>
+
+    <!-- Tab 2: Wishlist -->
+    <section id="tab-wishlist" class="hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Wishlist</div>
+          <div class="section-sub">Books you want to buy next</div>
+        </div>
+        <button id="btn-add-wishlist" class="btn btn-primary btn-sm" type="button">+ Add Book</button>
+      </div>
+      <div id="wishlist-content"></div>
+    </section>
+
+    <!-- Tab 3: Lent -->
+    <section id="tab-lent" class="hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Lent Books</div>
+          <div class="section-sub">Track books borrowed by friends & family</div>
+        </div>
+      </div>
+      <div id="lent-content"></div>
+    </section>
+
+    <!-- Tab 4: Stats -->
+    <section id="tab-stats" class="hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Library Statistics</div>
+          <div class="section-sub">Overview of your personal collection</div>
+        </div>
+      </div>
+      <div id="stats-content"></div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING ACTION BUTTON (+) ==================== -->
+  <button id="fab-add" class="fab" type="button" aria-label="Add Book">
+    <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+    </svg>
+  </button>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" type="button" data-tab="library">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <span>Library</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="wishlist">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+        </svg>
+        <span>Wishlist</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="lent">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span id="nav-lent-badge" class="nav-badge hidden">0</span>
+        <span>Lent</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="stats">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD OPTIONS SHEET ==================== -->
+  <div id="modal-add-sheet" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Add a Book</div>
+          <div class="modal-sub">Choose how you want to add to your shelf</div>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="modal-add-sheet">✕</button>
+      </div>
+
+      <button id="opt-scan-barcode" class="sheet-option" type="button">
+        <div class="sheet-option-icon" style="background:#0f766e;">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Scan ISBN Barcode</div>
+          <div style="font-size:12px;color:#64748b;">Auto-fill via Google Books & Open Library</div>
+        </div>
+      </button>
+
+      <button id="opt-search-online" class="sheet-option" type="button">
+        <div class="sheet-option-icon" style="background:#4f46e5;">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Search Online</div>
+          <div style="font-size:12px;color:#64748b;">Find Tamil & English books by title or author</div>
+        </div>
+      </button>
+
+      <button id="opt-manual-add" class="sheet-option" type="button">
+        <div class="sheet-option-icon" style="background:#d97706;">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Add Manually</div>
+          <div style="font-size:12px;color:#64748b;">Best for old/local Tamil books without ISBN</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: BARCODE SCANNER ==================== -->
+  <div id="modal-scanner" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Scan ISBN Barcode</div>
+          <div class="modal-sub">Point rear camera at the back cover barcode</div>
+        </div>
+        <button id="btn-close-scanner" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="scanner-box">
+        <div id="qr-reader"></div>
+        <div id="scanner-fallback" class="scanner-fallback-msg hidden"></div>
+      </div>
+
+      <div id="scanner-loading" class="alert-box alert-info hidden">
+        <span class="spinner"></span>
+        <span id="scanner-loading-text">Searching Google Books...</span>
+      </div>
+
+      <div class="form-group" style="margin-top:10px;">
+        <label class="form-label" for="manual-isbn-input">Or enter ISBN-13 / ISBN-10 manually:</label>
+        <div style="display:flex;gap:8px;">
+          <input id="manual-isbn-input" class="form-input" type="text" inputmode="numeric" placeholder="e.g., 9788184764475" />
+          <button id="btn-lookup-isbn" class="btn btn-primary" type="button">Lookup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ONLINE SEARCH ==================== -->
+  <div id="modal-online-search" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="height:86vh;display:flex;flex-direction:column;">
+      <div class="modal-header" style="flex-shrink:0;">
+        <div>
+          <div class="modal-title">Search Online</div>
+          <div class="modal-sub">Google Books + Open Library</div>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="modal-online-search">✕</button>
+      </div>
+
+      <form id="online-search-form" style="display:flex;gap:8px;margin-bottom:12px;flex-shrink:0;">
+        <input id="online-search-input" class="form-input" type="text" required placeholder="பொன்னியின் செல்வன், Atomic Habits..." />
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+
+      <div id="online-search-results" style="flex:1;overflow-y:auto;">
+        <div style="text-align:center;padding:40px 10px;color:#94a3b8;font-size:13px;">
+          Enter a book title, author, or ISBN to search online.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ADD / EDIT BOOK FORM ==================== -->
+  <div id="modal-book-form" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="book-form-heading" class="modal-title">Add Book</div>
+        <button class="icon-btn" type="button" data-close-modal="modal-book-form">✕</button>
+      </div>
+
+      <div id="duplicate-warning" class="alert-box alert-warning hidden">
+        <strong>Already in your shelf!</strong> A book with this ISBN is already saved. You can still save if you own a second copy.
+      </div>
+
+      <form id="book-form">
+        <input type="hidden" id="f-id" />
+        <input type="hidden" id="f-cover-data" />
+
+        <div class="cover-upload-box">
+          <div id="f-cover-preview" class="cover-preview-thumb">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <label class="btn btn-secondary btn-sm" style="margin-bottom:6px;cursor:pointer;">
+              📷 Camera / Gallery
+              <input id="f-cover-file" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <input id="f-cover-url" class="form-input" style="padding:7px 10px;font-size:12px;" type="url" placeholder="Or paste cover image URL..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-title">Book Title *</label>
+          <input id="f-title" class="form-input" type="text" required placeholder="e.g., பொன்னியின் செல்வன் / Atomic Habits" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-author">Author *</label>
+          <input id="f-author" class="form-input" type="text" required placeholder="e.g., கல்கி / James Clear" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="f-list-type">List Type</label>
+            <select id="f-list-type" class="form-select">
+              <option value="library">Library</option>
+              <option value="wishlist">Wishlist</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-status">Reading Status</label>
+            <select id="f-status" class="form-select">
+              <option value="Unread">Unread</option>
+              <option value="Reading">Reading</option>
+              <option value="Read">Read</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="f-shelf">Shelf</label>
+            <select id="f-shelf" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-language">Language</label>
+            <select id="f-language" class="form-select">
+              <option value="Tamil">Tamil (தமிழ்)</option>
+              <option value="English">English</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="new-shelf-wrap" class="form-group hidden">
+          <label class="form-label" for="f-new-shelf">New Shelf Name</label>
+          <input id="f-new-shelf" class="form-input" type="text" placeholder="e.g., Shelf 2, Biographies" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="f-isbn">ISBN (Optional)</label>
+            <input id="f-isbn" class="form-input" type="text" placeholder="978..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-pages">Pages</label>
+            <input id="f-pages" class="form-input" type="number" min="0" placeholder="320" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-publisher">Publisher</label>
+          <input id="f-publisher" class="form-input" type="text" placeholder="e.g., Vikatan, Penguin" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-notes">Notes</label>
+          <textarea id="f-notes" class="form-textarea" rows="2" placeholder="Shelf row, favorite quotes, or notes..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:14px;">
+          <button class="btn btn-secondary btn-full" type="button" data-close-modal="modal-book-form">Cancel</button>
+          <button class="btn btn-primary btn-full" type="submit">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: BOOK DETAILS ==================== -->
+  <div id="modal-book-detail" class="modal-backdrop hidden">
+    <div id="book-detail-body" class="modal-sheet"></div>
+  </div>
+
+  <!-- ==================== MODAL 6: SETTINGS & BACKUP ==================== -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Settings & Backup</div>
+          <div class="modal-sub">Unlimited local storage • Free forever</div>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="modal-settings">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button id="btn-export-csv" class="sheet-option" type="button" style="margin:0;">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:14px;">Export Excel CSV</div>
+            <div style="font-size:12px;color:#64748b;">UTF-8 BOM included for clean Tamil text</div>
+          </div>
+          <span class="badge badge-teal">CSV</span>
+        </button>
+
+        <button id="btn-export-json" class="sheet-option" type="button" style="margin:0;">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:14px;">Export Full Backup (JSON)</div>
+            <div style="font-size:12px;color:#64748b;">Saves books, covers, shelves & lent info</div>
+          </div>
+          <span class="badge badge-teal">JSON</span>
+        </button>
+
+        <div class="sheet-option" style="margin:0;flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:700;font-size:14px;">Import JSON Backup</div>
+              <div style="font-size:12px;color:#64748b;">Restore from a saved backup file</div>
+            </div>
+            <select id="import-mode" class="form-select" style="width:auto;padding:5px 8px;font-size:12px;">
+              <option value="merge">Merge</option>
+              <option value="replace">Replace</option>
+            </select>
+          </div>
+          <label class="btn btn-secondary btn-sm btn-full" style="cursor:pointer;">
+            Choose JSON File
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Manage Custom Shelves -->
+        <div class="panel" style="margin:0;">
+          <div class="panel-title">Manage Shelves</div>
+          <form id="add-shelf-form" style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="input-new-shelf" class="form-input" type="text" required placeholder="Add new shelf..." />
+            <button class="btn btn-primary btn-sm" type="submit">Add</button>
+          </form>
+          <div id="settings-shelves-list"></div>
+        </div>
+
+        <button id="btn-load-samples-settings" class="btn btn-secondary btn-full" type="button">
+          Load Sample Tamil & English Books
+        </button>
+
+        <button id="btn-clear-all" class="btn btn-danger btn-full" type="button">
+          Clear All Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: CONFIRMATION DIALOG ==================== -->
+  <div id="modal-confirm" class="modal-backdrop hidden" style="z-index:80;align-items:center;padding:16px;">
+    <div class="modal-sheet" style="border-radius:20px;max-width:360px;">
+      <div id="confirm-title" class="modal-title" style="margin-bottom:6px;">Confirm</div>
+      <div id="confirm-msg" style="font-size:13.5px;color:#64748b;margin-bottom:18px;"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary btn-full" type="button" data-close-modal="modal-confirm">Cancel</button>
+        <button id="btn-confirm-ok" class="btn btn-danger-solid btn-full" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== CONSTANTS & STATE ====================
+      const KEYS = {
+        BOOKS: 'myshelf_books_v2',
+        SHELVES: 'myshelf_shelves_v2',
+        VIEW: 'myshelf_view_v2'
+      };
+
+      const DEFAULT_SHELVES = ['Tamil Novels', 'Non-Fiction', 'Favorites'];
+
+      const state = {
+        books: [],
+        shelves: DEFAULT_SHELVES.slice(),
+        activeTab: 'library',
+        activeShelf: 'All Shelves',
+        activeStatus: 'All',
+        activeLang: 'All',
+        searchQuery: '',
+        viewMode: 'grid' // 'grid' | 'list'
+      };
+
+      let qrInstance = null;
+      let qrScanning = false;
+      let qrScriptLoaded = false;
+      let toastTimer = null;
+      let onlineCache = [];
+
+      // ==================== STORAGE HELPERS ====================
+      function loadState() {
+        try {
+          const b = localStorage.getItem(KEYS.BOOKS);
+          const s = localStorage.getItem(KEYS.SHELVES);
+          const v = localStorage.getItem(KEYS.VIEW);
+          if (b) {
+            const parsed = JSON.parse(b);
+            if (Array.isArray(parsed)) state.books = parsed;
+          }
+          if (s) {
+            const parsedS = JSON.parse(s);
+            if (Array.isArray(parsedS) && parsedS.length) state.shelves = parsedS;
+          }
+          if (v === 'grid' || v === 'list') state.viewMode = v;
+        } catch (err) {
+          console.error('Failed to load state:', err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(KEYS.BOOKS, JSON.stringify(state.books));
+          localStorage.setItem(KEYS.SHELVES, JSON.stringify(state.shelves));
+          localStorage.setItem(KEYS.VIEW, state.viewMode);
+        } catch (err) {
+          showToast('Storage limit reached! Export a JSON backup.');
+        }
+      }
+
+      // ==================== UTILITIES ====================
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2800);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function showConfirm(title, msg, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = msg;
+        const okBtn = document.getElementById('btn-confirm-ok');
+        okBtn.onclick = function () {
+          closeModal('modal-confirm');
+          onConfirm();
+        };
+        openModal('modal-confirm');
+      }
+
+      function detectLanguage(title, apiLang) {
+        if (/[\u0B80-\u0BFF]/.test(title || '')) return 'Tamil';
+        if (apiLang === 'ta' || apiLang === 'tam') return 'Tamil';
+        if (apiLang === 'en' || apiLang === 'eng') return 'English';
+        return 'English';
+      }
+
+      function cleanIsbn(str) {
+        return String(str || '').replace(/[^0-9Xx]/g, '');
+      }
+
+      function findDuplicateByIsbn(isbn, ignoreId) {
+        const c = cleanIsbn(isbn);
+        if (c.length < 10) return null;
+        return state.books.find(function (b) {
+          return b.id !== ignoreId && cleanIsbn(b.isbn) === c;
+        }) || null;
+      }
+
+      // ==================== RENDERING ====================
+      function renderViewToggle() {
+        const btn = document.getElementById('btn-view-toggle');
+        btn.innerHTML = state.viewMode === 'grid'
+          ? '<svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>'
+          : '<svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>';
+      }
+
+      function renderAll() {
+        const owned = state.books.filter(function (b) { return b.listType !== 'wishlist'; });
+        const lentCount = owned.filter(function (b) { return b.lent && b.lent.borrower; }).length;
+
+        document.getElementById('header-book-count').textContent =
+          owned.length + (owned.length === 1 ? ' Book' : ' Books');
+
+        const lentBadge = document.getElementById('nav-lent-badge');
+        if (lentCount > 0) {
+          lentBadge.textContent = lentCount;
+          lentBadge.classList.remove('hidden');
+        } else {
+          lentBadge.classList.add('hidden');
+        }
+
+        renderFilters();
+        renderLibrary();
+        renderWishlist();
+        renderLent();
+        renderStats();
+      }
+
+      function renderFilters() {
+        const shelfEl = document.getElementById('shelf-pills');
+        const allShelves = ['All Shelves'].concat(state.shelves);
+        shelfEl.innerHTML = allShelves.map(function (s) {
+          const active = state.activeShelf === s ? 'active' : '';
+          return '<button type="button" class="pill ' + active + '" data-shelf="' + esc(s) + '">' + esc(s) + '</button>';
+        }).join('');
+
+        const statuses = ['All', 'Unread', 'Reading', 'Read'];
+        document.getElementById('status-pills').innerHTML = statuses.map(function (st) {
+          const active = state.activeStatus === st ? 'active' : '';
+          return '<button type="button" class="pill-sm ' + active + '" data-status="' + st + '">' + st + '</button>';
+        }).join('');
+
+        const langs = ['All', 'Tamil', 'English', 'Other'];
+        document.getElementById('lang-pills').innerHTML = langs.map(function (l) {
+          const active = state.activeLang === l ? 'active' : '';
+          return '<button type="button" class="pill-sm ' + active + '" data-lang="' + l + '">' + l + '</button>';
+        }).join('');
+      }
+
+      function matchesSearch(book) {
+        if (!state.searchQuery) return true;
+        const q = state.searchQuery;
+        return (
+          (book.title || '').toLowerCase().includes(q) ||
+          (book.author || '').toLowerCase().includes(q) ||
+          (book.isbn || '').toLowerCase().includes(q) ||
+          (book.shelf || '').toLowerCase().includes(q) ||
+          (book.notes || '').toLowerCase().includes(q)
+        );
+      }
+
+      function statusBadgeClass(status) {
+        if (status === 'Read') return 'badge-read';
+        if (status === 'Reading') return 'badge-reading';
+        return 'badge-unread';
+      }
+
+      function coverHtml(book) {
+        const fallback =
+          '<div class="cover-fallback">' +
+            '<div class="cover-fallback-title">' + esc(book.title) + '</div>' +
+            '<div class="cover-fallback-author">' + esc(book.author) + '</div>' +
+          '</div>';
+        if (book.cover) {
+          return '<img src="' + esc(book.cover) + '" alt="' + esc(book.title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+            '<div class="cover-fallback" style="display:none;">' +
+              '<div class="cover-fallback-title">' + esc(book.title) + '</div>' +
+              '<div class="cover-fallback-author">' + esc(book.author) + '</div>' +
+            '</div>';
+        }
+        return fallback;
+      }
+
+      function renderLibrary() {
+        const container = document.getElementById('library-content');
+        const owned = state.books.filter(function (b) { return b.listType !== 'wishlist'; });
+
+        if (owned.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon">' +
+                '<svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>' +
+              '</div>' +
+              '<div class="empty-title">Your shelf is empty</div>' +
+              '<div class="empty-desc">Start cataloging your Tamil & English books by scanning a barcode or adding manually.</div>' +
+              '<div class="empty-actions">' +
+                '<button id="btn-empty-add" type="button" class="btn btn-primary">+ Add First Book</button>' +
+                '<button id="btn-empty-sample" type="button" class="btn btn-secondary">Load Sample Books</button>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        const filtered = owned.filter(function (b) {
+          if (state.activeShelf !== 'All Shelves' && b.shelf !== state.activeShelf) return false;
+          if (state.activeStatus !== 'All' && (b.status || 'Unread') !== state.activeStatus) return false;
+          if (state.activeLang !== 'All' && (b.language || 'English') !== state.activeLang) return false;
+          return matchesSearch(b);
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state" style="padding:28px 16px;">' +
+              '<div class="empty-desc" style="margin:0 auto;">No books match your current search or filter.</div>' +
+            '</div>';
+          return;
+        }
+
+        if (state.viewMode === 'grid') {
+          container.innerHTML = '<div class="books-grid">' + filtered.map(function (b) {
+            const isLent = b.lent && b.lent.borrower;
+            return (
+              '<div class="book-card-grid" data-book-id="' + esc(b.id) + '">' +
+                '<div class="cover-box">' +
+                  coverHtml(b) +
+                  '<span class="badge badge-cover-tl ' + statusBadgeClass(b.status) + '">' + esc(b.status || 'Unread') + '</span>' +
+                  (isLent ? '<span class="badge badge-cover-br badge-lent">Lent</span>' : '') +
+                '</div>' +
+                '<div class="grid-title">' + esc(b.title) + '</div>' +
+                '<div class="grid-author">' + esc(b.author) + '</div>' +
+              '</div>'
+            );
+          }).join('') + '</div>';
+        } else {
+          container.innerHTML = '<div class="books-list">' + filtered.map(function (b) {
+            const isLent = b.lent && b.lent.borrower;
+            return (
+              '<div class="book-card-list" data-book-id="' + esc(b.id) + '">' +
+                '<div class="list-cover">' + coverHtml(b) + '</div>' +
+                '<div class="list-info">' +
+                  '<div class="list-top">' +
+                    '<div class="list-title">' + esc(b.title) + '</div>' +
+                    '<span class="badge ' + statusBadgeClass(b.status) + '">' + esc(b.status || 'Unread') + '</span>' +
+                  '</div>' +
+                  '<div class="list-author">' + esc(b.author) + '</div>' +
+                  '<div class="list-meta">' +
+                    '<span class="badge badge-soft">' + esc(b.shelf || 'Favorites') + '</span>' +
+                    '<span class="badge badge-soft">' + esc(b.language || 'English') + '</span>' +
+                    (isLent ? '<span class="badge badge-lent">Lent: ' + esc(b.lent.borrower) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') + '</div>';
+        }
+      }
+
+      function renderWishlist() {
+        const container = document.getElementById('wishlist-content');
+        const list = state.books.filter(function (b) {
+          return b.listType === 'wishlist' && matchesSearch(b);
+        });
+
+        if (list.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state" style="padding:28px 16px;">' +
+              '<div class="empty-desc" style="margin:0 auto;">Your wishlist is empty. Add books you plan to buy next!</div>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = '<div class="books-list">' + list.map(function (b) {
+          return (
+            '<div class="book-card-list" data-book-id="' + esc(b.id) + '">' +
+              '<div class="list-cover">' + coverHtml(b) + '</div>' +
+              '<div class="list-info">' +
+                '<div class="list-title">' + esc(b.title) + '</div>' +
+                '<div class="list-author">' + esc(b.author) + '</div>' +
+                '<div class="list-meta"><span class="badge badge-soft">' + esc(b.language || 'English') + '</span></div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-move-lib="' + esc(b.id) + '">Move to Library</button>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+
+      function renderLent() {
+        const container = document.getElementById('lent-content');
+        const list = state.books.filter(function (b) {
+          return b.listType !== 'wishlist' && b.lent && b.lent.borrower && matchesSearch(b);
+        });
+
+        if (list.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state" style="padding:28px 16px;">' +
+              '<div class="empty-desc" style="margin:0 auto;">No books are currently lent out. Tap any book in your library to lend it.</div>' +
+            '</div>';
+          return;
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+
+        container.innerHTML = '<div class="books-list">' + list.map(function (b) {
+          const overdue = b.lent.dueDate && b.lent.dueDate < today;
+          return (
+            '<div class="book-card-list ' + (overdue ? 'overdue' : '') + '" data-book-id="' + esc(b.id) + '">' +
+              '<div class="list-cover">' + coverHtml(b) + '</div>' +
+              '<div class="list-info">' +
+                '<div class="list-title">' + esc(b.title) + '</div>' +
+                '<div style="font-size:12.5px;font-weight:700;color:#b45309;margin-top:2px;">Borrower: ' + esc(b.lent.borrower) + '</div>' +
+                '<div style="font-size:11.5px;color:#64748b;margin-top:2px;">' +
+                  'Lent: ' + esc(b.lent.lentDate || '—') +
+                  (b.lent.dueDate ? ' • Due: <strong style="color:' + (overdue ? '#dc2626' : '#334155') + ';">' + esc(b.lent.dueDate) + (overdue ? ' (Overdue)' : '') + '</strong>' : '') +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-success btn-sm" data-return-id="' + esc(b.id) + '">Returned</button>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+
+      function renderStats() {
+        const container = document.getElementById('stats-content');
+        const owned = state.books.filter(function (b) { return b.listType !== 'wishlist'; });
+        const wish = state.books.filter(function (b) { return b.listType === 'wishlist'; });
+        const read = owned.filter(function (b) { return b.status === 'Read'; }).length;
+        const reading = owned.filter(function (b) { return b.status === 'Reading'; }).length;
+        const unread = owned.filter(function (b) { return !b.status || b.status === 'Unread'; }).length;
+        const lent = owned.filter(function (b) { return b.lent && b.lent.borrower; }).length;
+        const pct = owned.length ? Math.round((read / owned.length) * 100) : 0;
+
+        const langMap = {};
+        const authorMap = {};
+        const shelfMap = {};
+
+        owned.forEach(function (b) {
+          const l = b.language || 'English';
+          const a = (b.author || 'Unknown').trim();
+          const s = b.shelf || 'Favorites';
+          langMap[l] = (langMap[l] || 0) + 1;
+          authorMap[a] = (authorMap[a] || 0) + 1;
+          shelfMap[s] = (shelfMap[s] || 0) + 1;
+        });
+
+        const topAuthors = Object.entries(authorMap).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
+
+        container.innerHTML =
+          '<div class="stats-grid">' +
+            '<div class="stat-card"><div class="stat-label">Total Owned</div><div class="stat-value">' + owned.length + '</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Read</div><div class="stat-value" style="color:#059669;">' + read + '</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Reading</div><div class="stat-value" style="color:#0284c7;">' + reading + '</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Unread</div><div class="stat-value" style="color:#475569;">' + unread + '</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Lent Out</div><div class="stat-value" style="color:#d97706;">' + lent + '</div></div>' +
+            '<div class="stat-card"><div class="stat-label">Wishlist</div><div class="stat-value" style="color:#4f46e5;">' + wish.length + '</div></div>' +
+          '</div>' +
+
+          '<div class="panel">' +
+            '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px;">' +
+              '<span>Reading Progress</span><span style="color:var(--primary);">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+          '</div>' +
+
+          '<div class="panel">' +
+            '<div class="panel-title">By Language</div>' +
+            (Object.keys(langMap).length
+              ? Object.entries(langMap).map(function (e) {
+                  return '<div class="breakdown-row"><span>' + esc(e[0]) + '</span><strong>' + e[1] + '</strong></div>';
+                }).join('')
+              : '<div style="font-size:13px;color:#94a3b8;">No books yet</div>') +
+          '</div>' +
+
+          '<div class="panel">' +
+            '<div class="panel-title">Top Authors</div>' +
+            (topAuthors.length
+              ? topAuthors.map(function (e) {
+                  return '<div class="breakdown-row"><span>' + esc(e[0]) + '</span><span class="badge badge-teal">' + e[1] + '</span></div>';
+                }).join('')
+              : '<div style="font-size:13px;color:#94a3b8;">No books yet</div>') +
+          '</div>' +
+
+          '<div class="panel">' +
+            '<div class="panel-title">By Shelf</div>' +
+            (Object.keys(shelfMap).length
+              ? Object.entries(shelfMap).map(function (e) {
+                  return '<div class="breakdown-row"><span>' + esc(e[0]) + '</span><strong>' + e[1] + '</strong></div>';
+                }).join('')
+              : '<div style="font-size:13px;color:#94a3b8;">No books yet</div>') +
+          '</div>';
+      }
+
+      // ==================== TAB SWITCHING ====================
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['library', 'wishlist', 'lent', 'stats'].forEach(function (t) {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.getElementById('library-filters').classList.toggle('hidden', tab !== 'library');
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      // ==================== BOOK FORM (ADD / EDIT) ====================
+      function populateShelfDropdown(selected) {
+        const sel = document.getElementById('f-shelf');
+        sel.innerHTML = state.shelves.map(function (s) {
+          return '<option value="' + esc(s) + '"' + (s === selected ? ' selected' : '') + '>' + esc(s) + '</option>';
+        }).join('') + '<option value="__NEW__">+ Create New Shelf...</option>';
+        document.getElementById('new-shelf-wrap').classList.add('hidden');
+        document.getElementById('f-new-shelf').value = '';
+      }
+
+      function renderFormCover(src) {
+        const box = document.getElementById('f-cover-preview');
+        if (src) {
+          box.innerHTML = '<img src="' + esc(src) + '" alt="Cover preview" />';
+        } else {
+          box.innerHTML = '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>';
+        }
+      }
+
+      function openBookForm(data, isEdit) {
+        data = data || {};
+        document.getElementById('book-form-heading').textContent = isEdit ? 'Edit Book' : 'Add Book';
+        document.getElementById('f-id').value = isEdit ? (data.id || '') : '';
+        document.getElementById('f-title').value = data.title || '';
+        document.getElementById('f-author').value = data.author || '';
+        document.getElementById('f-list-type').value = data.listType || 'library';
+        document.getElementById('f-status').value = data.status || 'Unread';
+        document.getElementById('f-language').value = data.language || 'Tamil';
+        document.getElementById('f-isbn').value = data.isbn || '';
+        document.getElementById('f-pages').value = data.pages || '';
+        document.getElementById('f-publisher').value = data.publisher || '';
+        document.getElementById('f-notes').value = data.notes || '';
+
+        const defaultShelf = data.shelf || (data.language === 'Tamil' && state.shelves.includes('Tamil Novels') ? 'Tamil Novels' : state.shelves[0]);
+        populateShelfDropdown(defaultShelf);
+
+        const cover = data.cover || '';
+        document.getElementById('f-cover-data').value = cover;
+        document.getElementById('f-cover-url').value = cover.indexOf('http') === 0 ? cover : '';
+        renderFormCover(cover);
+
+        const dup = findDuplicateByIsbn(data.isbn, isEdit ? data.id : null);
+        document.getElementById('duplicate-warning').classList.toggle('hidden', !dup);
+
+        openModal('modal-book-form');
+      }
+
+      function handleSaveBook(e) {
+        e.preventDefault();
+        const id = document.getElementById('f-id').value;
+        let shelf = document.getElementById('f-shelf').value;
+        if (shelf === '__NEW__') {
+          const custom = document.getElementById('f-new-shelf').value.trim();
+          if (custom) {
+            if (!state.shelves.includes(custom)) state.shelves.push(custom);
+            shelf = custom;
+          } else {
+            shelf = state.shelves[0];
+          }
+        }
+
+        const book = {
+          id: id || ('bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          title: document.getElementById('f-title').value.trim(),
+          author: document.getElementById('f-author').value.trim(),
+          listType: document.getElementById('f-list-type').value,
+          status: document.getElementById('f-status').value,
+          shelf: shelf,
+          language: document.getElementById('f-language').value,
+          isbn: document.getElementById('f-isbn').value.trim(),
+          pages: document.getElementById('f-pages').value.trim(),
+          publisher: document.getElementById('f-publisher').value.trim(),
+          notes: document.getElementById('f-notes').value.trim(),
+          cover: document.getElementById('f-cover-data').value.trim(),
+          addedAt: new Date().toISOString()
+        };
+
+        if (id) {
+          const idx = state.books.findIndex(function (b) { return b.id === id; });
+          if (idx !== -1) {
+            book.lent = state.books[idx].lent || null;
+            book.addedAt = state.books[idx].addedAt;
+            state.books[idx] = book;
+          }
+          showToast('Book updated!');
+        } else {
+          state.books.unshift(book);
+          showToast('Saved "' + book.title + '"!');
+        }
+
+        saveState();
+        closeModal('modal-book-form');
+        renderAll();
+      }
+
+      // ==================== BOOK DETAIL MODAL ====================
+      function openBookDetail(id) {
+        const b = state.books.find(function (x) { return x.id === id; });
+        if (!b) return;
+        const isLent = b.lent && b.lent.borrower;
+
+        const body = document.getElementById('book-detail-body');
+        body.innerHTML =
+          '<div style="display:flex;gap:14px;margin-bottom:14px;">' +
+            '<div style="width:86px;height:128px;border-radius:10px;overflow:hidden;flex-shrink:0;background:#e2e8f0;box-shadow:var(--shadow-sm);">' +
+              coverHtml(b) +
+            '</div>' +
+            '<div style="flex:1;min-width:0;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">' +
+                '<div style="font-size:16px;font-weight:700;line-height:1.25;">' + esc(b.title) + '</div>' +
+                '<button type="button" class="icon-btn" style="width:32px;height:32px;" data-close-modal="modal-book-detail">✕</button>' +
+              '</div>' +
+              '<div style="font-size:13px;color:#64748b;margin-top:3px;">' + esc(b.author) + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' +
+                '<span class="badge badge-teal">' + esc(b.shelf || 'Favorites') + '</span>' +
+                '<span class="badge badge-soft">' + esc(b.language || 'English') + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="segmented">' +
+            ['Unread', 'Reading', 'Read'].map(function (st) {
+              const active = (b.status || 'Unread') === st ? 'active' : '';
+              return '<button type="button" class="seg-btn ' + active + '" data-quick-status="' + st + '" data-book-id="' + esc(b.id) + '">' + st + '</button>';
+            }).join('') +
+          '</div>' +
+
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;padding:10px 12px;border-radius:12px;font-size:12.5px;margin-bottom:12px;">' +
+            '<div><span style="color:#94a3b8;">ISBN:</span> ' + esc(b.isbn || '—') + '</div>' +
+            '<div><span style="color:#94a3b8;">Pages:</span> ' + esc(b.pages || '—') + '</div>' +
+            '<div style="grid-column:span 2;"><span style="color:#94a3b8;">Publisher:</span> ' + esc(b.publisher || '—') + '</div>' +
+          '</div>' +
+
+          (b.notes ? '<div style="background:#fffbeb;border:1px solid #fde68a;padding:10px 12px;border-radius:12px;font-size:12.5px;margin-bottom:12px;"><strong>Notes:</strong> ' + esc(b.notes) + '</div>' : '') +
+
+          (b.listType !== 'wishlist'
+            ? '<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">' +
+                (isLent
+                  ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                      '<div><div style="font-size:13px;font-weight:700;color:#b45309;">Lent to ' + esc(b.lent.borrower) + '</div>' +
+                      '<div style="font-size:11.5px;color:#64748b;">Since ' + esc(b.lent.lentDate || '—') + (b.lent.dueDate ? ' • Due ' + esc(b.lent.dueDate) : '') + '</div></div>' +
+                      '<button type="button" class="btn btn-success btn-sm" data-detail-return="' + esc(b.id) + '">Mark Returned</button>' +
+                    '</div>'
+                  : '<form id="lend-form" data-book-id="' + esc(b.id) + '">' +
+                      '<div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Lend this book</div>' +
+                      '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
+                        '<input id="lend-name" class="form-input" style="padding:8px 10px;font-size:13px;" type="text" required placeholder="Borrower name" />' +
+                        '<input id="lend-due" class="form-input" style="padding:8px 10px;font-size:13px;width:140px;" type="date" />' +
+                      '</div>' +
+                      '<button type="submit" class="btn btn-primary btn-sm btn-full" style="background:#d97706;">Record Lent</button>' +
+                    '</form>') +
+              '</div>'
+            : '') +
+
+          '<div style="display:flex;gap:10px;">' +
+            '<button type="button" class="btn btn-secondary btn-full" data-edit-book="' + esc(b.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger" data-delete-book="' + esc(b.id) + '">Delete</button>' +
+          '</div>';
+
+        openModal('modal-book-detail');
+      }
+
+      // ==================== LAZY-LOADED BARCODE SCANNER ====================
+      function loadScannerScript(callback) {
+        if (qrScriptLoaded && typeof window.Html5Qrcode !== 'undefined') {
+          callback(true);
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+        script.onload = function () {
+          qrScriptLoaded = true;
+          callback(true);
+        };
+        script.onerror = function () {
+          callback(false);
+        };
+        document.head.appendChild(script);
+      }
+
+      function openScannerModal() {
+        openModal('modal-scanner');
+        document.getElementById('manual-isbn-input').value = '';
+        document.getElementById('scanner-loading').classList.add('hidden');
+        const fb = document.getElementById('scanner-fallback');
+        fb.classList.remove('hidden');
+        fb.textContent = 'Starting rear camera...';
+
+        loadScannerScript(function (ok) {
+          if (!ok || typeof window.Html5Qrcode === 'undefined') {
+            fb.textContent = 'Scanner library unavailable offline. Enter ISBN manually below.';
+            return;
+          }
+          startCamera();
+        });
+      }
+
+      function startCamera() {
+        const fb = document.getElementById('scanner-fallback');
+        try {
+          qrInstance = new window.Html5Qrcode('qr-reader');
+          qrScanning = true;
+          qrInstance.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 240, height: 130 } },
+            function (decodedText) {
+              if (!qrScanning) return;
+              const code = cleanIsbn(decodedText);
+              if (code.length >= 10) {
+                stopCamera();
+                lookupIsbn(code);
+              }
+            },
+            function () {}
+          ).then(function () {
+            fb.classList.add('hidden');
+          }).catch(function () {
+            qrScanning = false;
+            fb.classList.remove('hidden');
+            fb.textContent = 'Camera permission denied or HTTPS required. Type the ISBN below to auto-fill.';
+          });
+        } catch (err) {
+          qrScanning = false;
+          fb.classList.remove('hidden');
+          fb.textContent = 'Camera unavailable. Type the ISBN below to auto-fill.';
+        }
+      }
+
+      function stopCamera() {
+        qrScanning = false;
+        if (qrInstance) {
+          try {
+            if (qrInstance.isScanning) {
+              qrInstance.stop().then(function () { qrInstance.clear(); }).catch(function () {});
+            } else {
+              qrInstance.clear();
+            }
+          } catch (e) {}
+          qrInstance = null;
+        }
+      }
+
+      function closeScanner() {
+        stopCamera();
+        closeModal('modal-scanner');
+      }
+
+      // ==================== DUAL API LOOKUP (GOOGLE BOOKS + OPEN LIBRARY) ====================
+      async function lookupIsbn(isbn) {
+        const dup = findDuplicateByIsbn(isbn, null);
+        if (dup) {
+          showToast('Already in your shelf: "' + dup.title + '"');
+        }
+
+        const loadEl = document.getElementById('scanner-loading');
+        const loadTxt = document.getElementById('scanner-loading-text');
+        loadEl.classList.remove('hidden');
+        loadTxt.textContent = 'Searching Google Books for ' + isbn + '...';
+
+        let found = null;
+
+        try {
+          const res = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(isbn));
+          const data = await res.json();
+          if (data.items && data.items.length > 0) {
+            const info = data.items[0].volumeInfo || {};
+            let cover = info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '') : '';
+            if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
+            found = {
+              title: info.title || '',
+              author: (info.authors || []).join(', '),
+              cover: cover,
+              publisher: info.publisher || '',
+              pages: info.pageCount || '',
+              language: detectLanguage(info.title, info.language),
+              isbn: isbn
+            };
+          }
+        } catch (e) {}
+
+        if (!found) {
+          loadTxt.textContent = 'Checking Open Library...';
+          try {
+            const res = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:' + encodeURIComponent(isbn) + '&format=json&jscmd=data');
+            const data = await res.json();
+            const entry = data['ISBN:' + isbn];
+            if (entry) {
+              found = {
+                title: entry.title || '',
+                author: (entry.authors || []).map(function (a) { return a.name; }).join(', '),
+                cover: entry.cover ? (entry.cover.medium || entry.cover.large || entry.cover.small || '') : '',
+                publisher: (entry.publishers && entry.publishers[0]) ? entry.publishers[0].name : '',
+                pages: entry.number_of_pages || '',
+                language: detectLanguage(entry.title, ''),
+                isbn: isbn
+              };
+            }
+          } catch (e) {}
+        }
+
+        loadEl.classList.add('hidden');
+        closeScanner();
+
+        if (found) {
+          showToast('Book found! Review and tap Save.');
+          openBookForm(found, false);
+        } else {
+          showToast('ISBN not found online. Enter details manually.');
+          openBookForm({ isbn: isbn, language: 'Tamil' }, false);
+        }
+      }
+
+      // ==================== ONLINE SEARCH ====================
+      async function handleOnlineSearch(e) {
+        e.preventDefault();
+        const q = document.getElementById('online-search-input').value.trim();
+        if (!q) return;
+
+        const resBox = document.getElementById('online-search-results');
+        resBox.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:40px 10px;font-size:13px;color:#64748b;"><span class="spinner"></span><span>Searching Google Books & Open Library...</span></div>';
+
+        let items = [];
+
+        try {
+          const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=10');
+          const d = await r.json();
+          if (d.items) {
+            items = d.items.map(function (it) {
+              const info = it.volumeInfo || {};
+              const ids = info.industryIdentifiers || [];
+              const i13 = ids.find(function (x) { return x.type === 'ISBN_13'; });
+              const i10 = ids.find(function (x) { return x.type === 'ISBN_10'; });
+              let cover = info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '') : '';
+              if (cover.indexOf('http://') === 0) cover = cover.replace('http://', 'https://');
+              return {
+                title: info.title || 'Untitled',
+                author: (info.authors || ['Unknown Author']).join(', '),
+                cover: cover,
+                publisher: info.publisher || '',
+                pages: info.pageCount || '',
+                language: detectLanguage(info.title, info.language),
+                isbn: (i13 && i13.identifier) || (i10 && i10.identifier) || '',
+                source: 'Google Books'
+              };
+            });
+          }
+        } catch (err) {}
+
+        if (items.length < 3) {
+          try {
+            const r2 = await fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=8');
+            const d2 = await r2.json();
+            if (d2.docs) {
+              const ol = d2.docs.map(function (doc) {
+                return {
+                  title: doc.title || 'Untitled',
+                  author: (doc.author_name || ['Unknown Author']).join(', '),
+                  cover: doc.cover_i ? ('https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg') : '',
+                  publisher: (doc.publisher && doc.publisher[0]) || '',
+                  pages: doc.number_of_pages_median || '',
+                  language: detectLanguage(doc.title, doc.language && doc.language[0]),
+                  isbn: (doc.isbn && doc.isbn[0]) || '',
+                  source: 'Open Library'
+                };
+              });
+              items = items.concat(ol);
+            }
+          } catch (err) {}
+        }
+
+        onlineCache = items;
+
+        if (items.length === 0) {
+          resBox.innerHTML =
+            '<div style="text-align:center;padding:30px 10px;">' +
+              '<div style="font-size:13px;color:#64748b;margin-bottom:12px;">No online results found for "' + esc(q) + '".</div>' +
+              '<button id="btn-manual-from-search" type="button" class="btn btn-primary btn-sm">Add Manually</button>' +
+            '</div>';
+          document.getElementById('btn-manual-from-search').onclick = function () {
+            closeModal('modal-online-search');
+            openBookForm({ title: q, language: detectLanguage(q, '') }, false);
+          };
+          return;
+        }
+
+        resBox.innerHTML = items.map(function (b, idx) {
+          return (
+            '<div class="book-card-list" style="margin-bottom:8px;">' +
+              '<div class="list-cover">' + coverHtml(b) + '</div>' +
+              '<div class="list-info">' +
+                '<div class="list-title">' + esc(b.title) + '</div>' +
+                '<div class="list-author">' + esc(b.author) + '</div>' +
+                '<div class="list-meta">' +
+                  '<span class="badge badge-soft">' + esc(b.language) + '</span>' +
+                  '<span class="badge badge-soft">' + esc(b.source) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-online-idx="' + idx + '">Add</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // ==================== SETTINGS, SHELVES & BACKUP ====================
+      function renderSettingsShelves() {
+        const list = document.getElementById('settings-shelves-list');
+        list.innerHTML = state.shelves.map(function (s) {
+          return (
+            '<div class="breakdown-row">' +
+              '<span>' + esc(s) + '</span>' +
+              (state.shelves.length > 1
+                ? '<button type="button" style="color:#dc2626;font-size:12px;font-weight:600;" data-del-shelf="' + esc(s) + '">Remove</button>'
+                : '') +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportCSV() {
+        const headers = ['Title', 'Author', 'ISBN', 'Shelf', 'Language', 'Status', 'List Type', 'Pages', 'Publisher', 'Lent To', 'Notes'];
+        const rows = state.books.map(function (b) {
+          return [
+            b.title, b.author, b.isbn, b.shelf, b.language, b.status, b.listType, b.pages, b.publisher,
+            (b.lent && b.lent.borrower) ? b.lent.borrower : '', b.notes
+          ].map(function (v) {
+            return '"' + String(v || '').replace(/"/g, '""') + '"';
+          }).join(',');
+        });
+        const csv = '\uFEFF' + [headers.join(',')].concat(rows).join('\n');
+        downloadFile(csv, 'MyShelf_Books_' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8;');
+        showToast('Excel CSV downloaded!');
+      }
+
+      function exportJSON() {
+        const data = JSON.stringify({ books: state.books, shelves: state.shelves, exportedAt: new Date().toISOString() }, null, 2);
+        downloadFile(data, 'MyShelf_Backup_' + new Date().toISOString().slice(0, 10) + '.json', 'application/json');
+        showToast('JSON backup downloaded!');
+      }
+
+      function loadSampleBooks() {
+        const samples = [
+          {
+            id: 'sample_ps_1',
+            title: 'பொன்னியின் செல்வன் (Ponniyin Selvan)',
+            author: 'கல்கி (Kalki)',
+            isbn: '9788184764475',
+            shelf: 'Tamil Novels',
+            language: 'Tamil',
+            status: 'Read',
+            listType: 'library',
+            pages: '480',
+            publisher: 'Vikatan Prasuram',
+            notes: 'Classic Chola historical masterpiece.',
+            cover: ''
+          },
+          {
+            id: 'sample_ss_2',
+            title: 'சிவகாமியின் சபதம் (Sivagamiyin Sabatham)',
+            author: 'கல்கி (Kalki)',
+            isbn: '9788184763515',
+            shelf: 'Tamil Novels',
+            language: 'Tamil',
+            status: 'Reading',
+            listType: 'library',
+            pages: '410',
+            publisher: 'Kizhakku Pathippagam',
+            notes: 'Pallava era historical novel.',
+            cover: ''
+          },
+          {
+            id: 'sample_ah_3',
+            title: 'Atomic Habits',
+            author: 'James Clear',
+            isbn: '9780735211292',
+            shelf: 'Non-Fiction',
+            language: 'English',
+            status: 'Read',
+            listType: 'library',
+            pages: '320',
+            publisher: 'Avery',
+            notes: 'Tiny changes, remarkable results.',
+            cover: 'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg'
+          },
+          {
+            id: 'sample_vp_4',
+            title: 'வேள்பாரி (Velpari)',
+            author: 'சு. வெங்கடேசன்',
+            isbn: '9788184768329',
+            shelf: 'Tamil Novels',
+            language: 'Tamil',
+            status: 'Unread',
+            listType: 'wishlist',
+            pages: '1300',
+            publisher: 'Vikatan Prasuram',
+            notes: 'Plan to buy hardcover edition.',
+            cover: ''
+          }
+        ];
+
+        let added = 0;
+        samples.forEach(function (s) {
+          if (!state.books.some(function (b) { return b.isbn === s.isbn; })) {
+            state.books.push(s);
+            added++;
+          }
+        });
+        saveState();
+        renderAll();
+        showToast(added ? 'Loaded ' + added + ' sample books!' : 'Sample books already loaded.');
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      function bindEvents() {
+        // View Toggle & Settings
+        document.getElementById('btn-view-toggle').addEventListener('click', function () {
+          state.viewMode = state.viewMode === 'grid' ? 'list' : 'grid';
+          saveState();
+          renderViewToggle();
+          renderLibrary();
+        });
+
+        document.getElementById('btn-open-settings').addEventListener('click', function () {
+          renderSettingsShelves();
+          openModal('modal-settings');
+        });
+
+        // Search
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('btn-clear-search');
+        searchInput.addEventListener('input', function () {
+          state.searchQuery = this.value.trim().toLowerCase();
+          clearBtn.classList.toggle('hidden', !state.searchQuery);
+          renderLibrary();
+          renderWishlist();
+          renderLent();
+        });
+        clearBtn.addEventListener('click', function () {
+          searchInput.value = '';
+          state.searchQuery = '';
+          clearBtn.classList.add('hidden');
+          renderLibrary();
+          renderWishlist();
+          renderLent();
+        });
+
+        // Filter Pills (Event Delegation)
+        document.getElementById('shelf-pills').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-shelf]');
+          if (!btn) return;
+          state.activeShelf = btn.getAttribute('data-shelf');
+          renderFilters();
+          renderLibrary();
+        });
+
+        document.getElementById('status-pills').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-status]');
+          if (!btn) return;
+          state.activeStatus = btn.getAttribute('data-status');
+          renderFilters();
+          renderLibrary();
+        });
+
+        document.getElementById('lang-pills').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-lang]');
+          if (!btn) return;
+          state.activeLang = btn.getAttribute('data-lang');
+          renderFilters();
+          renderLibrary();
+        });
+
+        // Bottom Navigation
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        // FAB & Add Sheet
+        document.getElementById('fab-add').addEventListener('click', function () {
+          openModal('modal-add-sheet');
+        });
+        document.getElementById('btn-add-wishlist').addEventListener('click', function () {
+          openBookForm({ listType: 'wishlist', language: 'Tamil' }, false);
+        });
+        document.getElementById('opt-scan-barcode').addEventListener('click', function () {
+          closeModal('modal-add-sheet');
+          openScannerModal();
+        });
+        document.getElementById('opt-search-online').addEventListener('click', function () {
+          closeModal('modal-add-sheet');
+          openModal('modal-online-search');
+          setTimeout(function () { document.getElementById('online-search-input').focus(); }, 100);
+        });
+        document.getElementById('opt-manual-add').addEventListener('click', function () {
+          closeModal('modal-add-sheet');
+          openBookForm({ listType: 'library', language: 'Tamil' }, false);
+        });
+
+        // Scanner controls
+        document.getElementById('btn-close-scanner').addEventListener('click', closeScanner);
+        document.getElementById('btn-lookup-isbn').addEventListener('click', function () {
+          const val = cleanIsbn(document.getElementById('manual-isbn-input').value);
+          if (val.length < 10) {
+            showToast('Enter a valid 10 or 13 digit ISBN.');
+            return;
+          }
+          stopCamera();
+          lookupIsbn(val);
+        });
+
+        // Online Search
+        document.getElementById('online-search-form').addEventListener('submit', handleOnlineSearch);
+        document.getElementById('online-search-results').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-online-idx]');
+          if (!btn) return;
+          const book = onlineCache[Number(btn.getAttribute('data-online-idx'))];
+          if (book) {
+            closeModal('modal-online-search');
+            openBookForm(book, false);
+          }
+        });
+
+        // Book Form
+        document.getElementById('book-form').addEventListener('submit', handleSaveBook);
+        document.getElementById('f-shelf').addEventListener('change', function () {
+          document.getElementById('new-shelf-wrap').classList.toggle('hidden', this.value !== '__NEW__');
+        });
+        document.getElementById('f-isbn').addEventListener('input', function () {
+          const dup = findDuplicateByIsbn(this.value, document.getElementById('f-id').value);
+          document.getElementById('duplicate-warning').classList.toggle('hidden', !dup);
+        });
+        document.getElementById('f-cover-url').addEventListener('input', function () {
+          const v = this.value.trim();
+          document.getElementById('f-cover-data').value = v;
+          renderFormCover(v);
+        });
+        document.getElementById('f-cover-file').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const canvas = document.createElement('canvas');
+              const maxW = 300;
+              const scale = Math.min(1, maxW / img.width);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              const compressed = canvas.toDataURL('image/jpeg', 0.72);
+              document.getElementById('f-cover-data').value = compressed;
+              document.getElementById('f-cover-url').value = '';
+              renderFormCover(compressed);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        // Main Content Click Delegation (Book Cards, Empty State Buttons, Wishlist Move, Lent Return)
+        document.querySelector('.main-content').addEventListener('click', function (e) {
+          if (e.target.closest('#btn-empty-add')) {
+            openModal('modal-add-sheet');
+            return;
+          }
+          if (e.target.closest('#btn-empty-sample')) {
+            loadSampleBooks();
+            return;
+          }
+          const moveBtn = e.target.closest('[data-move-lib]');
+          if (moveBtn) {
+            const id = moveBtn.getAttribute('data-move-lib');
+            const b = state.books.find(function (x) { return x.id === id; });
+            if (b) {
+              b.listType = 'library';
+              saveState();
+              renderAll();
+              showToast('Moved "' + b.title + '" to Library!');
+            }
+            return;
+          }
+          const retBtn = e.target.closest('[data-return-id]');
+          if (retBtn) {
+            const id = retBtn.getAttribute('data-return-id');
+            const b = state.books.find(function (x) { return x.id === id; });
+            if (b) {
+              b.lent = null;
+              saveState();
+              renderAll();
+              showToast('Marked "' + b.title + '" as returned!');
+            }
+            return;
+          }
+          const card = e.target.closest('[data-book-id]');
+          if (card) {
+            openBookDetail(card.getAttribute('data-book-id'));
+          }
+        });
+
+        // Book Detail Modal Delegation
+        document.getElementById('book-detail-body').addEventListener('click', function (e) {
+          const stBtn = e.target.closest('[data-quick-status]');
+          if (stBtn) {
+            const id = stBtn.getAttribute('data-book-id');
+            const st = stBtn.getAttribute('data-quick-status');
+            const b = state.books.find(function (x) { return x.id === id; });
+            if (b) {
+              b.status = st;
+              saveState();
+              renderAll();
+              openBookDetail(id);
+            }
+            return;
+          }
+          const retBtn = e.target.closest('[data-detail-return]');
+          if (retBtn) {
+            const id = retBtn.getAttribute('data-detail-return');
+            const b = state.books.find(function (x) { return x.id === id; });
+            if (b) {
+              b.lent = null;
+              saveState();
+              renderAll();
+              openBookDetail(id);
+              showToast('Marked as returned!');
+            }
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-book]');
+          if (editBtn) {
+            const id = editBtn.getAttribute('data-edit-book');
+            const b = state.books.find(function (x) { return x.id === id; });
+            if (b) {
+              closeModal('modal-book-detail');
+              openBookForm(b, true);
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-book]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-book');
+            const b = state.books.find(function (x) { return x.id === id; });
+            if (b) {
+              showConfirm('Delete Book?', 'Remove "' + b.title + '" from your shelf?', function () {
+                state.books = state.books.filter(function (x) { return x.id !== id; });
+                saveState();
+                closeModal('modal-book-detail');
+                renderAll();
+                showToast('Book deleted.');
+              });
+            }
+          }
+        });
+
+        document.getElementById('book-detail-body').addEventListener('submit', function (e) {
+          if (e.target.id === 'lend-form') {
+            e.preventDefault();
+            const id = e.target.getAttribute('data-book-id');
+            const b = state.books.find(function (x) { return x.id === id; });
+            if (!b) return;
+            const name = document.getElementById('lend-name').value.trim();
+            const due = document.getElementById('lend-due').value;
+            b.lent = {
+              borrower: name,
+              lentDate: new Date().toISOString().split('T')[0],
+              dueDate: due || ''
+            };
+            saveState();
+            renderAll();
+            openBookDetail(id);
+            showToast('Lent to ' + name);
+          }
+        });
+
+        // Settings Modal
+        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+        document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+        document.getElementById('btn-load-samples-settings').addEventListener('click', function () {
+          loadSampleBooks();
+          closeModal('modal-settings');
+        });
+        document.getElementById('btn-clear-all').addEventListener('click', function () {
+          showConfirm('Clear All Data?', 'This will permanently delete all books and custom shelves from this device.', function () {
+            state.books = [];
+            state.shelves = DEFAULT_SHELVES.slice();
+            state.activeShelf = 'All Shelves';
+            saveState();
+            closeModal('modal-settings');
+            renderAll();
+            showToast('All data cleared.');
+          });
+        });
+
+        document.getElementById('add-shelf-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const inp = document.getElementById('input-new-shelf');
+          const name = inp.value.trim();
+          if (!name) return;
+          if (state.shelves.includes(name)) {
+            showToast('Shelf already exists.');
+            return;
+          }
+          state.shelves.push(name);
+          inp.value = '';
+          saveState();
+          renderSettingsShelves();
+          renderFilters();
+          showToast('Shelf "' + name + '" added!');
+        });
+
+        document.getElementById('settings-shelves-list').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-del-shelf]');
+          if (!btn) return;
+          const name = btn.getAttribute('data-del-shelf');
+          state.shelves = state.shelves.filter(function (s) { return s !== name; });
+          if (state.activeShelf === name) state.activeShelf = 'All Shelves';
+          saveState();
+          renderSettingsShelves();
+          renderAll();
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const mode = document.getElementById('import-mode').value;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!Array.isArray(parsed.books)) {
+                showToast('Invalid JSON backup file.');
+                return;
+              }
+              if (mode === 'replace') {
+                state.books = parsed.books;
+              } else {
+                const existingIds = new Set(state.books.map(function (b) { return b.id; }));
+                parsed.books.forEach(function (b) {
+                  if (!existingIds.has(b.id)) state.books.push(b);
+                });
+              }
+              if (Array.isArray(parsed.shelves)) {
+                parsed.shelves.forEach(function (s) {
+                  if (!state.shelves.includes(s)) state.shelves.push(s);
+                });
+              }
+              saveState();
+              renderAll();
+              closeModal('modal-settings');
+              showToast('Backup imported successfully!');
+            } catch (err) {
+              showToast('Could not parse JSON file.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Global Modal Close Handlers (close button & backdrop click)
+        document.addEventListener('click', function (e) {
+          const closeBtn = e.target.closest('[data-close-modal]');
+          if (closeBtn) {
+            closeModal(closeBtn.getAttribute('data-close-modal'));
+            return;
+          }
+          if (e.target.classList.contains('modal-backdrop')) {
+            if (e.target.id === 'modal-scanner') {
+              closeScanner();
+            } else {
+              e.target.classList.add('hidden');
+            }
+          }
+        });
+      }
+
+      // ==================== BOOTSTRAP ====================
+      function init() {
+        loadState();
+        renderViewToggle();
+        bindEvents();
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
