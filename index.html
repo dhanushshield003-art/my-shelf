@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>My Shelf - Personal Library</title>
+<style>
+  :root {
+    --bg: #070b0d;
+    --bg-elevated: #0e1417;
+    --card: #101619;
+    --card-2: #151d21;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f7f8;
+    --muted: #8b9aa3;
+    --primary: #14b8a6;
+    --primary-dark: #0d9488;
+    --primary-soft: rgba(20, 184, 166, 0.14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --blue: #60a5fa;
+    --blue-soft: rgba(96, 165, 250, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --purple: #c084fc;
+    --purple-soft: rgba(192, 132, 252, 0.16);
+    --input-bg: #131b1f;
+    --nav-bg: rgba(16, 22, 25, 0.94);
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --ins-teal-bg: linear-gradient(135deg, rgba(20, 184, 166, 0.13), rgba(16, 22, 25, 0.95) 65%);
+    --ins-teal-bd: rgba(20, 184, 166, 0.22);
+    --ins-green-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(16, 22, 25, 0.95) 65%);
+    --ins-green-bd: rgba(34, 197, 94, 0.24);
+    --ins-blue-bg: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(16, 22, 25, 0.95) 65%);
+    --ins-blue-bd: rgba(59, 130, 246, 0.24);
+    --ins-amber-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(16, 22, 25, 0.95) 65%);
+    --ins-amber-bd: rgba(245, 158, 11, 0.26);
+  }
+
+  [data-theme="light"] {
+    --bg: #f3f6f8;
+    --bg-elevated: #ffffff;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --primary-soft: rgba(15, 118, 110, 0.11);
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --blue: #2563eb;
+    --blue-soft: #dbeafe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --input-bg: #f1f5f9;
+    --nav-bg: rgba(255, 255, 255, 0.94);
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    --ins-teal-bg: linear-gradient(135deg, #f0fdfa, #ffffff 70%);
+    --ins-teal-bd: #99f6e4;
+    --ins-green-bg: linear-gradient(135deg, #f0fdf4, #ffffff 70%);
+    --ins-green-bd: #bbf7d0;
+    --ins-blue-bg: linear-gradient(135deg, #eff6ff, #ffffff 70%);
+    --ins-blue-bd: #bfdbfe;
+    --ins-amber-bg: linear-gradient(135deg, #fffbeb, #ffffff 70%);
+    --ins-amber-bd: #fde68a;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 96px;
+    transition: background 0.2s, color 0.2s;
+  }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+
+  /* Onboarding Overlay */
+  .onboarding {
+    position: fixed; inset: 0; z-index: 300;
+    background: var(--bg);
+    display: none; flex-direction: column; justify-content: center; align-items: center;
+    padding: 24px;
+  }
+  .onboarding.open { display: flex; }
+  .onboard-card {
+    width: 100%; max-width: 420px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 28px 22px;
+    box-shadow: var(--shadow);
+  }
+  .onboard-badge {
+    width: 60px; height: 60px; border-radius: 18px;
+    background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px; font-size: 30px;
+  }
+  .onboard-title { font-size: 23px; font-weight: 800; text-align: center; margin: 0 0 6px; }
+  .onboard-sub { font-size: 13.5px; color: var(--muted); text-align: center; margin: 0 0 22px; line-height: 1.45; }
+  .avatar-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .avatar-opt {
+    width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent;
+    background: var(--card-2); font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-opt.selected { border-color: var(--primary); background: var(--primary-soft); transform: scale(1.08); }
+
+  /* Header */
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 10px;
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .profile-trigger {
+    display: flex; align-items: center; gap: 11px;
+    background: transparent; border: none; padding: 0; text-align: left; cursor: pointer;
+    min-width: 0;
+  }
+  .avatar-circle {
+    width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+    background: var(--primary-soft); color: var(--primary);
+    border: 1px solid var(--ins-teal-bd);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800;
+  }
+  .brand-title {
+    font-size: 18px; font-weight: 800; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .header-actions { display: flex; gap: 7px; flex-shrink: 0; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; cursor: pointer;
+  }
+  .icon-btn:active { opacity: 0.75; }
+
+  /* Controls inside Header */
+  .header-controls { margin-top: 12px; }
+  .search-wrap { position: relative; margin-bottom: 10px; }
+  .search-input {
+    width: 100%; padding: 10px 36px 10px 38px;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: var(--input-bg); font-size: 14px; outline: none; color: var(--text);
+  }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: var(--primary); }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 15px; pointer-events: none;
+  }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: none; background: transparent; color: var(--muted);
+    font-size: 20px; cursor: pointer; display: none; padding: 4px;
+  }
+
+  .scroll-row {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #042f2e; border-color: var(--primary); }
+  [data-theme="light"] .chip.active { color: #ffffff; }
+
+  .filter-bar {
+    display: flex; align-items: center; gap: 7px; margin-top: 9px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-select {
+    padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card); font-size: 12px; color: var(--text); outline: none;
+  }
+
+  /* Main Container */
+  .container { padding: 16px; max-width: 720px; margin: 0 auto; }
+
+  /* Page Title */
+  .page-head { margin-bottom: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .page-title { font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.4px; }
+  .page-sub { font-size: 13.5px; color: var(--muted); margin: 4px 0 0; }
+
+  /* Insights Dashboard */
+  .insight-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    margin-bottom: 16px;
+  }
+  .insight-card {
+    border-radius: 20px; padding: 16px;
+    min-height: 124px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border: 1px solid var(--border);
+  }
+  .insight-card.c-teal { background: var(--ins-teal-bg); border-color: var(--ins-teal-bd); }
+  .insight-card.c-green { background: var(--ins-green-bg); border-color: var(--ins-green-bd); }
+  .insight-card.c-blue { background: var(--ins-blue-bg); border-color: var(--ins-blue-bd); }
+  .insight-card.c-amber { background: var(--ins-amber-bg); border-color: var(--ins-amber-bd); }
+
+  .ins-top { display: flex; align-items: center; gap: 10px; }
+  .ins-icon {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .c-teal .ins-icon { background: var(--primary-soft); color: var(--primary); }
+  .c-green .ins-icon { background: var(--success-soft); color: var(--success); }
+  .c-blue .ins-icon { background: var(--blue-soft); color: var(--blue); }
+  .c-amber .ins-icon { background: var(--amber-soft); color: var(--amber); }
+
+  .ins-label { font-size: 13.5px; font-weight: 600; color: var(--text); opacity: 0.9; line-height: 1.2; }
+  .ins-value { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-top: 14px; }
+
+  /* Section Panel */
+  .section-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 22px; padding: 18px; margin-bottom: 16px;
+  }
+  .sec-title { font-size: 18px; font-weight: 800; margin: 0 0 4px; }
+  .sec-sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+
+  /* Segmented Control */
+  .segmented {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 13px; padding: 4px; gap: 4px; margin-bottom: 18px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 8px 4px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--bg); color: var(--text);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  [data-theme="light"] .seg-btn.active { background: #ffffff; box-shadow: 0 1px 4px rgba(15,23,42,0.1); }
+  .seg-2 { grid-template-columns: repeat(2, 1fr); }
+
+  /* Finished Empty State */
+  .ins-empty { text-align: center; padding: 26px 12px 16px; }
+  .ins-empty-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .ins-empty-title { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+  .ins-empty-sub { font-size: 13px; color: var(--muted); }
+
+  /* Mini Chart Bars */
+  .fin-chart {
+    display: flex; align-items: flex-end; gap: 6px;
+    height: 110px; padding: 12px 4px 4px; margin-bottom: 12px;
+  }
+  .fin-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+  .fin-bar {
+    width: 100%; max-width: 28px; min-height: 4px; border-radius: 6px 6px 3px 3px;
+    background: var(--primary); transition: height 0.25s;
+  }
+  .fin-bar.zero { background: var(--card-2); }
+  .fin-lbl { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .fin-num { font-size: 10.5px; font-weight: 700; color: var(--text); }
+
+  /* Breakdown Bars */
+  .bar-row { margin-bottom: 12px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .bar-meta span { color: var(--text); font-weight: 500; }
+  .bar-meta strong { color: var(--muted); font-weight: 700; }
+  .bar-track { height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+  .bar-fill.green { background: var(--success); }
+  .bar-fill.blue { background: var(--blue); }
+  .bar-fill.amber { background: var(--amber); }
+
+  /* Shelves Grid */
+  .shelves-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .shelf-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 15px; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 132px; transition: border-color 0.15s, transform 0.1s;
+  }
+  .shelf-card:active { transform: scale(0.98); border-color: var(--primary); }
+  .shelf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .shelf-icon {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+  }
+  .shelf-count-pill {
+    font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+    background: var(--card-2); color: var(--muted);
+  }
+  .shelf-name { font-size: 15px; font-weight: 700; margin-top: 12px; line-height: 1.25; }
+  .shelf-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* Author Category Group */
+  .author-group {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; margin-bottom: 12px; overflow: hidden;
+  }
+  .author-group-head {
+    width: 100%; border: none; background: var(--card-2);
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; text-align: left;
+  }
+  .author-group-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .author-dot {
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+    background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+  }
+  .author-group-name {
+    font-size: 14.5px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .author-group-count {
+    font-size: 11.5px; font-weight: 700; color: var(--primary);
+    background: var(--primary-soft); padding: 3px 9px; border-radius: 99px; flex-shrink: 0;
+  }
+  .author-group-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .author-group.collapsed .author-group-body { display: none; }
+
+  /* Shelf Drilldown Bar */
+  .drill-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .drill-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .back-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card-2); font-size: 16px; cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center; padding: 44px 20px; background: var(--card);
+    border-radius: 22px; border: 1px dashed var(--border-strong);
+  }
+  .empty-emoji { font-size: 44px; margin-bottom: 10px; }
+  .empty-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .empty-desc { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn {
+    padding: 10px 16px; border-radius: 12px; border: none;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #042f2e; }
+  [data-theme="light"] .btn-primary { color: #ffffff; }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-outline { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:active { opacity: 0.8; }
+  .btn-ai { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); }
+  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+
+  /* Book Cards - List & Grid */
+  .book-list { display: flex; flex-direction: column; gap: 10px; }
+  .book-card {
+    display: flex; gap: 12px; padding: 11px;
+    background: var(--card); border-radius: 16px;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: transform 0.1s, border-color 0.15s;
+  }
+  .author-group-body .book-card { background: var(--bg-elevated); }
+  .book-card:active { transform: scale(0.99); border-color: var(--primary); }
+  .book-cover {
+    width: 60px; height: 88px; border-radius: 9px; flex-shrink: 0;
+    object-fit: cover; background: var(--card-2);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 21px; text-align: center;
+    overflow: hidden;
+  }
+  .book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .book-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .book-title {
+    font-size: 14.5px; font-weight: 700; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .book-author {
+    font-size: 12.5px; color: var(--muted); margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .badge {
+    font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
+    background: var(--card-2); color: var(--muted);
+  }
+  .badge-read { background: var(--success-soft); color: var(--success); }
+  .badge-reading { background: var(--warn-soft); color: var(--warn); }
+  .badge-unread { background: var(--card-2); color: var(--muted); }
+  .badge-lent { background: var(--danger-soft); color: var(--danger); }
+  .badge-shelf { background: var(--primary-soft); color: var(--primary); }
+  .badge-wish { background: var(--blue-soft); color: var(--blue); }
+
+  .book-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .book-grid .book-card { flex-direction: column; padding: 8px; gap: 6px; }
+  .book-grid .book-cover { width: 100%; height: 134px; }
+  .book-grid .book-title { font-size: 12px; -webkit-line-clamp: 2; }
+  .book-grid .book-author { font-size: 11px; }
+  .book-grid .badges { margin-top: 4px; }
+  .book-grid .badge { font-size: 9.5px; padding: 2px 5px; }
+
+  /* Floating Action Button */
+  .fab {
+    position: fixed; right: 18px; bottom: 88px; z-index: 60;
+    width: 56px; height: 56px; border-radius: 18px;
+    background: var(--primary); color: #042f2e; border: none;
+    font-size: 32px; line-height: 1; font-weight: 500;
+    box-shadow: 0 8px 24px rgba(20, 184, 166, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  [data-theme="light"] .fab { color: #ffffff; }
+  .fab:active { transform: scale(0.94); }
+
+  /* Floating Pill Bottom Nav */
+  .bottom-nav-wrap {
+    position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 55; display: flex; justify-content: center; pointer-events: none;
+  }
+  .bottom-nav {
+    pointer-events: auto;
+    width: 100%; max-width: 520px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 8px;
+    box-shadow: var(--shadow);
+  }
+  .nav-item {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 5px 0; cursor: pointer; font-size: 11px; font-weight: 600;
+  }
+  .nav-pill {
+    width: 54px; height: 30px; border-radius: 99px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.18s;
+  }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active .nav-pill { background: var(--primary-soft); color: var(--primary); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(0, 0, 0, 0.68);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 24px 24px 0 0;
+    padding: 18px 16px 28px; animation: slideUp 0.18s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(36px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 17px; font-weight: 800; }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); font-size: 20px; cursor: pointer;
+  }
+
+  /* Quick Add Menu */
+  .action-option {
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    padding: 14px; margin-bottom: 10px; border-radius: 16px;
+    border: 1px solid var(--border); background: var(--card); text-align: left;
+    cursor: pointer;
+  }
+  .action-option.ai-opt {
+    border-color: rgba(192, 132, 252, 0.32);
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.12), var(--card) 65%);
+  }
+  .action-option:active { border-color: var(--primary); }
+  .action-emoji {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: var(--primary-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+  .action-option.ai-opt .action-emoji { background: var(--purple-soft); color: var(--purple); }
+  .action-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .action-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .pill-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    background: var(--purple-soft); color: var(--purple);
+  }
+
+  /* Forms */
+  .form-group { margin-bottom: 12px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .form-control {
+    width: 100%; padding: 10px 12px; border-radius: 11px;
+    border: 1px solid var(--border); font-size: 14px; outline: none;
+    background: var(--input-bg); color: var(--text);
+  }
+  .form-control:focus { border-color: var(--primary); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .info-banner {
+    background: var(--warn-soft); border: 1px solid rgba(251, 191, 36, 0.3); color: var(--warn);
+    border-radius: 13px; padding: 11px 12px; font-size: 12.5px;
+    margin-bottom: 12px; display: none; line-height: 1.45;
+  }
+  .info-banner.ok { background: var(--success-soft); border-color: rgba(52, 211, 153, 0.3); color: var(--success); }
+  .banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  /* AI Loading Overlay inside Cover Scan */
+  .ai-loading-box {
+    text-align: center; padding: 26px 16px;
+  }
+  .spinner {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 3px solid var(--border-strong); border-top-color: var(--purple);
+    animation: spin 0.8s linear infinite; margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Online Search Results */
+  .search-result-item {
+    display: flex; gap: 10px; padding: 10px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--card); margin-bottom: 8px; align-items: center;
+  }
+  .search-result-item .book-cover { width: 46px; height: 68px; font-size: 16px; }
+
+  /* Scanner */
+  #scanner-box {
+    width: 100%; min-height: 245px; background: #000000;
+    border-radius: 16px; overflow: hidden; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center; color: #94a3b8;
+  }
+  .scanner-pill {
+    font-size: 12.5px; text-align: center; padding: 9px 11px;
+    border-radius: 11px; background: var(--card-2); color: var(--text);
+    margin-bottom: 12px; line-height: 1.4;
+  }
+  .scanner-pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .scanner-pill.ok { background: var(--success-soft); color: var(--success); font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+    background: #1e293b; color: #ffffff; border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; z-index: 250;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    max-width: 90%; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  .cover-preview-row { display: flex; align-items: center; gap: 12px; }
+  .divider-label {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--muted); margin: 16px 0 10px;
+  }
+  .step-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; font-size: 12.5px; color: var(--muted);
+    line-height: 1.6; margin-bottom: 14px;
+  }
+  .step-box strong { color: var(--text); }
+  .step-box a { color: var(--primary); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- HIDDEN CAMERA INPUT FOR AI COVER SCAN -->
+<input type="file" id="aiCoverFileInput" accept="image/*" capture="environment" style="display:none;">
+<input type="file" id="aiCoverGalleryInput" accept="image/*" style="display:none;">
+
+<!-- ONBOARDING / PROFILE SETUP -->
+<div class="onboarding" id="onboardingScreen">
+  <div class="onboard-card">
+    <div class="onboard-badge">📚</div>
+    <h1 class="onboard-title">Create Your Profile</h1>
+    <p class="onboard-sub">Set up your personal library shelf. Everything stays privately on your device.</p>
+    <div class="avatar-row" id="onboardAvatars">
+      <button type="button" class="avatar-opt selected" data-av="📚">📚</button>
+      <button type="button" class="avatar-opt" data-av="🦉">🦉</button>
+      <button type="button" class="avatar-opt" data-av="✨">✨</button>
+      <button type="button" class="avatar-opt" data-av="☕">☕</button>
+      <button type="button" class="avatar-opt" data-av="🖋️">🖋️</button>
+      <button type="button" class="avatar-opt" data-av="🌿">🌿</button>
+    </div>
+    <form id="onboardForm">
+      <div class="form-group">
+        <label class="form-label">Your Name *</label>
+        <input type="text" id="obName" class="form-control" required placeholder="e.g. Dhanush">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Library Title (Optional)</label>
+        <input type="text" id="obLibName" class="form-control" placeholder="e.g. Dhanush's Shelf">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Yearly Reading Goal (Books)</label>
+        <input type="number" id="obGoal" class="form-control" value="12" min="1" max="500">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;margin-top:6px;">Start My Library →</button>
+    </form>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header" id="appHeader">
+  <div class="header-top">
+    <button type="button" class="profile-trigger" id="btnOpenProfile">
+      <div class="avatar-circle" id="hdrAvatar">📚</div>
+      <div style="min-width:0;">
+        <div class="brand-title" id="hdrLibName">My Shelf</div>
+        <div class="brand-sub" id="hdrSub">0 Books</div>
+      </div>
+    </button>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="Dark / Light Mode">☀️</button>
+      <button type="button" class="icon-btn" id="btnToggleView" title="Grid / List View">⊞</button>
+      <button type="button" class="icon-btn" id="btnSettings" title="Backup & Settings">⚙️</button>
+    </div>
+  </div>
+
+  <div class="header-controls" id="libraryControls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search title, author, ISBN, shelf... (தமிழ் / Eng)">
+      <button type="button" id="searchClear" class="search-clear">×</button>
+    </div>
+    <div class="scroll-row" id="shelfChips"></div>
+    <div class="filter-bar">
+      <select id="filterListType" class="filter-select">
+        <option value="library">Owned Books</option>
+        <option value="wishlist">Wishlist</option>
+        <option value="all">All Lists</option>
+      </select>
+      <select id="filterStatus" class="filter-select">
+        <option value="all">Status: All</option>
+        <option value="Unread">Unread</option>
+        <option value="Reading">Reading</option>
+        <option value="Read">Finished</option>
+      </select>
+      <select id="filterLang" class="filter-select">
+        <option value="all">Lang: All</option>
+        <option value="Tamil">தமிழ்</option>
+        <option value="English">English</option>
+        <option value="Other">Other</option>
+      </select>
+      <select id="sortBy" class="filter-select">
+        <option value="newest">Newest</option>
+        <option value="title">Title A-Z</option>
+        <option value="author">Author A-Z</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="container" id="mainContent"></main>
+
+<!-- FLOATING ADD BUTTON -->
+<button type="button" class="fab" id="fabAdd" aria-label="Add Book">+</button>
+
+<!-- FLOATING PILL BOTTOM NAV -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="library">
+      <span class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </span>
+      <span>Library</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="shelves">
+      <span class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="8" y1="3" x2="8" y2="12"/><line x1="13" y1="3" x2="13" y2="12"/><line x1="10" y1="12" x2="10" y2="21"/><line x1="16" y1="12" x2="16" y2="21"/></svg>
+      </span>
+      <span>Shelves</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="lending">
+      <span class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </span>
+      <span>Lending</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="insights">
+      <span class="nav-pill">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="13" y="6" width="3" height="11" rx="1"/><rect x="19" y="13" width="2" height="4" rx="1"/></svg>
+      </span>
+      <span>Insights</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL: QUICK ADD MENU -->
+<div class="modal-backdrop" id="modalAddMenu">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">Add Book to Shelf</div>
+      <button type="button" class="close-btn" data-close="modalAddMenu">×</button>
+    </div>
+
+    <button type="button" class="action-option ai-opt" id="optAiCover">
+      <div class="action-emoji">✨</div>
+      <div>
+        <div class="action-title">Snap Book Cover (AI) <span class="pill-tag">BEST FOR தமிழ்</span></div>
+        <div class="action-sub">Photo the front cover — AI reads Tamil/English Title, Author & Publisher automatically</div>
+      </div>
+    </button>
+
+    <button type="button" class="action-option" id="optScan">
+      <div class="action-emoji">📷</div>
+      <div>
+        <div class="action-title">Scan ISBN Barcode</div>
+        <div class="action-sub">Fast barcode scan for 978/979 ISBNs via Google Books & Open Library</div>
+      </div>
+    </button>
+
+    <button type="button" class="action-option" id="optOnline">
+      <div class="action-emoji">🌐</div>
+      <div>
+        <div class="action-title">Search Online (Tamil & English)</div>
+        <div class="action-sub">Search by book name, author, or ISBN number</div>
+      </div>
+    </button>
+
+    <button type="button" class="action-option" id="optManual">
+      <div class="action-emoji">✍️</div>
+      <div>
+        <div class="action-title">Add Manually</div>
+        <div class="action-sub">Type details yourself and attach a cover photo</div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- MODAL: AI COVER SCANNER / SETUP -->
+<div class="modal-backdrop" id="modalAiCover">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">✨ AI Book Cover Scanner</div>
+      <button type="button" class="close-btn" data-close="modalAiCover">×</button>
+    </div>
+
+    <div id="aiSetupView" style="display:none;">
+      <div class="step-box">
+        <strong>1-Time Free Setup (Takes 30 seconds):</strong><br>
+        1. Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> & sign in with Google.<br>
+        2. Tap <strong>Create API key</strong> and copy it.<br>
+        3. Paste it below — saved <strong>only on your phone</strong> (never shared).
+      </div>
+      <form id="aiKeyForm">
+        <div class="form-group">
+          <label class="form-label">Gemini API Key (Free)</label>
+          <input type="password" id="aiKeyInput" class="form-control" required placeholder="AIzaSy...">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Save Key & Scan Cover →</button>
+      </form>
+    </div>
+
+    <div id="aiReadyView" style="display:none;">
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;line-height:1.5;">
+        Take a clear photo of the book's <strong>front cover</strong>. AI will read the Tamil / English book name, author, publisher, and save the cover photo automatically.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="btn btn-primary" id="btnAiTakePhoto" style="padding:13px;">📷 Take Front Cover Photo</button>
+        <button type="button" class="btn btn-outline" id="btnAiPickGallery">🖼️ Choose Cover from Gallery</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAiChangeKey" style="margin-top:6px;">🔑 Change / Remove Gemini API Key</button>
+      </div>
+    </div>
+
+    <div id="aiLoadingView" class="ai-loading-box" style="display:none;">
+      <div class="spinner"></div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Reading book cover with AI...</div>
+      <div style="font-size:12.5px;color:var(--muted);" id="aiLoadingSub">Extracting Tamil / English title, author & publisher</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CREATE SHELF -->
+<div class="modal-backdrop" id="modalNewShelf">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">Create New Shelf</div>
+      <button type="button" class="close-btn" data-close="modalNewShelf">×</button>
+    </div>
+    <form id="newShelfForm">
+      <div class="form-group">
+        <label class="form-label">Shelf Name *</label>
+        <input type="text" id="nsName" class="form-control" required placeholder="e.g. Tamil Novels, History, Self-Help, Rack 2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Icon</label>
+        <div class="avatar-row" id="shelfIcons" style="justify-content:flex-start;">
+          <button type="button" class="avatar-opt selected" data-ic="📚">📚</button>
+          <button type="button" class="avatar-opt" data-ic="📖">📖</button>
+          <button type="button" class="avatar-opt" data-ic="🏛️">🏛️</button>
+          <button type="button" class="avatar-opt" data-ic="💡">💡</button>
+          <button type="button" class="avatar-opt" data-ic="🎭">🎭</button>
+          <button type="button" class="avatar-opt" data-ic="⭐">⭐</button>
+          <button type="button" class="avatar-opt" data-ic="🚀">🚀</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Create Shelf</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: BARCODE SCANNER -->
+<div class="modal-backdrop" id="modalScanner">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">Scan Book ISBN Barcode</div>
+      <button type="button" class="close-btn" id="btnCloseScanner">×</button>
+    </div>
+    <div id="scanner-box">Starting camera...</div>
+    <div id="scannerStatus" class="scanner-pill">
+      Hold steady over the <strong>978 / 979 ISBN barcode</strong> on the back cover.
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="manualIsbnInput" class="form-control" inputmode="numeric" placeholder="Or type 13-digit ISBN (978...)">
+      <button type="button" class="btn btn-primary" id="btnLookupIsbn">Fetch</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ONLINE SEARCH -->
+<div class="modal-backdrop" id="modalOnline">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">Search Online Database</div>
+      <button type="button" class="close-btn" data-close="modalOnline">×</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input type="text" id="onlineQuery" class="form-control" placeholder="Book name or author (e.g. பொன்னியின் செல்வன்)">
+      <button type="button" class="btn btn-primary" id="btnRunOnlineSearch">Search</button>
+    </div>
+    <div id="onlineResults">
+      <div style="font-size:13px;color:var(--muted);text-align:center;padding:24px 0;">
+        Searches Google Books first, then Open Library automatically.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT BOOK FORM -->
+<div class="modal-backdrop" id="modalBookForm">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="formTitle">Add Book</div>
+      <button type="button" class="close-btn" data-close="modalBookForm">×</button>
+    </div>
+    <div id="formBanner" class="info-banner"></div>
+    <form id="bookForm">
+      <input type="hidden" id="fId">
+      <div class="form-group">
+        <label class="form-label">Book Title *</label>
+        <input type="text" id="fTitle" class="form-control" required placeholder="e.g. பொன்னியின் செல்வன் / Atomic Habits">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Author Name *</label>
+        <input type="text" id="fAuthor" class="form-control" required placeholder="e.g. கல்கி / James Clear">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Shelf / Category</label>
+          <input type="text" id="fShelf" class="form-control" list="shelfDatalist" placeholder="e.g. Tamil Novels">
+          <datalist id="shelfDatalist"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Language</label>
+          <select id="fLang" class="form-control">
+            <option value="Tamil">தமிழ் (Tamil)</option>
+            <option value="English">English</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Reading Status</label>
+          <select id="fStatus" class="form-control">
+            <option value="Unread">Unread</option>
+            <option value="Reading">Reading</option>
+            <option value="Read">Finished (Read)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Finished Date</label>
+          <input type="date" id="fFinishedDate" class="form-control">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Total Pages</label>
+          <input type="number" id="fPages" class="form-control" min="0" placeholder="e.g. 320">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (₹ INR)</label>
+          <input type="number" id="fPrice" class="form-control" min="0" step="1" placeholder="e.g. 350">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Add To</label>
+          <select id="fListType" class="form-control">
+            <option value="library">My Library</option>
+            <option value="wishlist">Wishlist</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ISBN (Optional)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="fIsbn" class="form-control" placeholder="978...">
+            <button type="button" class="btn btn-outline btn-sm" id="btnGoogleIsbn" title="Search ISBN on Google">🔍</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Publisher (Optional)</label>
+        <input type="text" id="fPublisher" class="form-control" placeholder="e.g. தந்தி பதிப்பகம் / Vikatan / Penguin">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cover Image (URL, Camera Photo, or AI Auto-Fill)</label>
+        <div class="cover-preview-row">
+          <div class="book-cover" id="fCoverPreview" style="width:46px;height:66px;font-size:18px;">📘</div>
+          <div style="flex:1;">
+            <input type="url" id="fCoverUrl" class="form-control" placeholder="Image URL (auto-filled on scan)" style="margin-bottom:6px;">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input type="file" id="fCoverFile" accept="image/*" capture="environment" style="font-size:12px;max-width:175px;">
+              <button type="button" class="btn btn-ai btn-sm" id="btnFormAiSnap">✨ AI Snap</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lent To (Leave blank if on your shelf)</label>
+        <input type="text" id="fLentTo" class="form-control" placeholder="Friend's name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea id="fNotes" class="form-control" rows="2" placeholder="Shelf row, favorite quote, purchase info..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Save Book</button>
+        <button type="button" class="btn btn-danger" id="btnDeleteBook" style="display:none;">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: BOOK DETAILS -->
+<div class="modal-backdrop" id="modalDetail">
+  <div class="modal-sheet" id="detailBody"></div>
+</div>
+
+<!-- MODAL: PROFILE EDITOR -->
+<div class="modal-backdrop" id="modalProfile">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">Your Profile</div>
+      <button type="button" class="close-btn" data-close="modalProfile">×</button>
+    </div>
+    <form id="profileForm">
+      <div class="avatar-row" id="editAvatars">
+        <button type="button" class="avatar-opt" data-av="📚">📚</button>
+        <button type="button" class="avatar-opt" data-av="🦉">🦉</button>
+        <button type="button" class="avatar-opt" data-av="✨">✨</button>
+        <button type="button" class="avatar-opt" data-av="☕">☕</button>
+        <button type="button" class="avatar-opt" data-av="🖋️">🖋️</button>
+        <button type="button" class="avatar-opt" data-av="🌿">🌿</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Name *</label>
+        <input type="text" id="prName" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Library Name</label>
+        <input type="text" id="prLibName" class="form-control" placeholder="e.g. Dhanush's Shelf">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Yearly Reading Goal (Books)</label>
+        <input type="number" id="prGoal" class="form-control" min="1" max="500">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Save Profile</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: SETTINGS / BACKUP -->
+<div class="modal-backdrop" id="modalSettings">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">Settings & Backup</div>
+      <button type="button" class="close-btn" data-close="modalSettings">×</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">
+      Unlimited books saved privately on your phone. Export a backup anytime.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button type="button" class="btn btn-ai" id="btnSettingsAiKey">✨ Setup / Change Gemini AI Key (Tamil Cover Scan)</button>
+      <button type="button" class="btn btn-outline" id="btnSettingsProfile">👤 Edit Profile & Reading Goal</button>
+      <button type="button" class="btn btn-outline" id="btnSettingsTheme">🌗 Switch Dark / Light Mode</button>
+      <button type="button" class="btn btn-primary" id="btnExportCsv">📥 Export to Excel (CSV - Tamil Supported)</button>
+      <button type="button" class="btn btn-outline" id="btnExportJson">💾 Download Full JSON Backup</button>
+      <label class="btn btn-outline" style="cursor:pointer;">
+        📤 Restore JSON Backup
+        <input type="file" id="inputImportJson" accept=".json" style="display:none;">
+      </label>
+      <button type="button" class="btn btn-outline" id="btnLoadSamples">✨ Load Sample Books (Tamil & English)</button>
+      <button type="button" class="btn btn-danger" id="btnClearAll">🗑️ Clear All Books</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'myshelf_books_v2';
+  const VIEW_KEY = 'myshelf_view_v2';
+  const THEME_KEY = 'myshelf_theme_v3';
+  const PROFILE_KEY = 'myshelf_profile_v3';
+  const SHELVES_KEY = 'myshelf_custom_shelves_v3';
+  const GEMINI_KEY = 'myshelf_gemini_key_v4';
+
+  const DEFAULT_SHELVES = [
+    { name: 'Tamil Novels', icon: '📖' },
+    { name: 'Self-Help', icon: '💡' },
+    { name: 'History', icon: '🏛️' },
+    { name: 'Fiction', icon: '🎭' },
+    { name: 'Favorites', icon: '⭐' }
+  ];
+
+  let books = [];
+  let customShelves = [];
+  let profile = null;
+  let theme = localStorage.getItem(THEME_KEY) || 'dark';
+  let viewMode = localStorage.getItem(VIEW_KEY) || 'list';
+
+  let activeTab = 'library';
+  let activeShelfChip = 'All';
+  let shelvesSubTab = 'shelves';
+  let openedShelfName = null;
+  let shelfGroupByAuthor = true;
+  let insightPeriod = '1year';
+
+  let html5QrCode = null;
+  let lastScanCode = '';
+  let lastScanTime = 0;
+  let isProcessingScan = false;
+  let selectedObAvatar = '📚';
+  let selectedPrAvatar = '📚';
+  let selectedShelfIcon = '📚';
+  let pendingIsbnForAi = '';
+
+  const $ = (id) => document.getElementById(id);
+
+  // --- Theme ---
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#070b0d' : '#f3f6f8');
+    $('btnThemeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+  function toggleTheme() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, theme);
+    applyTheme();
+  }
+
+  // --- Storage ---
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      books = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(books)) books = [];
+    } catch (e) { books = []; }
+
+    try {
+      const rawSh = localStorage.getItem(SHELVES_KEY);
+      customShelves = rawSh ? JSON.parse(rawSh) : DEFAULT_SHELVES.slice();
+      if (!Array.isArray(customShelves) || !customShelves.length) customShelves = DEFAULT_SHELVES.slice();
+    } catch (e) { customShelves = DEFAULT_SHELVES.slice(); }
+
+    try {
+      const rawPr = localStorage.getItem(PROFILE_KEY);
+      profile = rawPr ? JSON.parse(rawPr) : null;
+    } catch (e) { profile = null; }
+  }
+  function saveBooks() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(books)); }
+    catch (e) { showToast('Storage full! Try smaller cover photos or export backup.'); }
+  }
+  function saveShelves() { localStorage.setItem(SHELVES_KEY, JSON.stringify(customShelves)); }
+  function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+  function getGeminiKey() { return (localStorage.getItem(GEMINI_KEY) || '').trim(); }
+  function setGeminiKey(k) {
+    if (k && k.trim()) localStorage.setItem(GEMINI_KEY, k.trim());
+    else localStorage.removeItem(GEMINI_KEY);
+  }
+
+  // --- Helpers ---
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+  function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function detectLanguage(text) {
+    return /[\u0B80-\u0BFF]/.test(text || '') ? 'Tamil' : 'English';
+  }
+  function colorFromTitle(title) {
+    const colors = ['#0f766e', '#1d4ed8', '#7c3aed', '#b45309', '#be123c', '#047857', '#4338ca'];
+    let sum = 0;
+    for (let i = 0; i < (title || '').length; i++) sum += title.charCodeAt(i);
+    return colors[sum % colors.length];
+  }
+  function formatINR(num) {
+    if (!num || num <= 0) return '—';
+    return '₹' + Number(num).toLocaleString('en-IN');
+  }
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    $('toast').classList.remove('show');
+  }
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  // --- Strict ISBN Validation ---
+  function isValidIsbn13(code) {
+    if (!/^(978|979)\d{10}$/.test(code)) return false;
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += Number(code[i]) * (i % 2 === 0 ? 1 : 3);
+    return ((10 - (sum % 10)) % 10) === Number(code[12]);
+  }
+  function isValidIsbn10(code) {
+    if (!/^\d{9}[\dXx]$/.test(code)) return false;
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += Number(code[i]) * (10 - i);
+    sum += (code[9].toUpperCase() === 'X' ? 10 : Number(code[9]));
+    return sum % 11 === 0;
+  }
+  function isbn13To10(isbn13) {
+    if (!/^978\d{10}$/.test(isbn13)) return null;
+    const core = isbn13.slice(3, 12);
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += Number(core[i]) * (10 - i);
+    const rem = (11 - (sum % 11)) % 11;
+    return core + (rem === 10 ? 'X' : String(rem));
+  }
+
+  // --- All Shelves ---
+  function getAllShelvesMeta() {
+    const map = new Map();
+    customShelves.forEach(s => {
+      if (s && s.name && s.name.trim()) map.set(s.name.trim(), s.icon || '📚');
+    });
+    books.forEach(b => {
+      if (b.shelf && b.shelf.trim() && !map.has(b.shelf.trim())) map.set(b.shelf.trim(), '📚');
+    });
+    return Array.from(map.entries()).map(([name, icon]) => ({ name, icon }));
+  }
+
+  function coverHtml(book) {
+    if (book.cover) {
+      return '<div class="book-cover"><img src="' + esc(book.cover) + '" alt="" loading="lazy" onerror="this.parentNode.style.background=\'' + colorFromTitle(book.title) + '\';this.parentNode.textContent=\'' + esc((book.title || 'B').slice(0,1).toUpperCase()) + '\'"></div>';
+    }
+    const bg = colorFromTitle(book.title);
+    const letter = (book.title || 'B').trim().slice(0, 1).toUpperCase();
+    return '<div class="book-cover" style="background:' + bg + '">' + esc(letter) + '</div>';
+  }
+
+  function bookCardHtml(b) {
+    const st = b.status || 'Unread';
+    const stCls = st === 'Read' ? 'badge-read' : st === 'Reading' ? 'badge-reading' : 'badge-unread';
+    const stLabel = st === 'Read' ? 'Finished' : st;
+    return '<div class="book-card" data-book-id="' + esc(b.id) + '">' +
+      coverHtml(b) +
+      '<div class="book-info">' +
+        '<div>' +
+          '<div class="book-title">' + esc(b.title) + '</div>' +
+          '<div class="book-author">' + esc(b.author || 'Unknown Author') + '</div>' +
+        '</div>' +
+        '<div class="badges">' +
+          '<span class="badge ' + stCls + '">' + esc(stLabel) + '</span>' +
+          (b.shelf ? '<span class="badge badge-shelf">' + esc(b.shelf) + '</span>' : '') +
+          (b.pages ? '<span class="badge">' + esc(b.pages) + 'p</span>' : '') +
+          (b.price ? '<span class="badge">₹' + esc(b.price) + '</span>' : '') +
+          (b.listType === 'wishlist' ? '<span class="badge badge-wish">Wishlist</span>' : '') +
+          (b.lentTo ? '<span class="badge badge-lent">Lent: ' + esc(b.lentTo) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderAuthorGroupedList(bookList) {
+    if (!bookList.length) {
+      return '<div class="empty-state"><div class="empty-emoji">📚</div><div class="empty-title">No books here yet</div><div class="empty-desc">Tap the + button to add books to this shelf.</div></div>';
+    }
+    const groups = new Map();
+    bookList.forEach(b => {
+      const a = (b.author || 'Unknown Author').trim() || 'Unknown Author';
+      if (!groups.has(a)) groups.set(a, []);
+      groups.get(a).push(b);
+    });
+    const sorted = Array.from(groups.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+
+    return sorted.map(([authorName, items]) => {
+      const initial = authorName.slice(0, 1).toUpperCase();
+      return '<div class="author-group">' +
+        '<button type="button" class="author-group-head" data-toggle-group="1">' +
+          '<div class="author-group-left">' +
+            '<div class="author-dot">' + esc(initial) + '</div>' +
+            '<div class="author-group-name">' + esc(authorName) + '</div>' +
+          '</div>' +
+          '<span class="author-group-count">' + items.length + (items.length === 1 ? ' book' : ' books') + ' ▾</span>' +
+        '</button>' +
+        '<div class="author-group-body">' +
+          items.map(bookCardHtml).join('') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // --- Header ---
+  function renderHeader() {
+    const libBooks = books.filter(b => (b.listType || 'library') === 'library');
+    const wishCount = books.filter(b => b.listType === 'wishlist').length;
+    const pName = profile && profile.name ? profile.name : '';
+    const libTitle = (profile && profile.libName) ? profile.libName : (pName ? pName + "'s Shelf" : 'My Shelf');
+
+    $('hdrAvatar').textContent = (profile && profile.avatar) ? profile.avatar : '📚';
+    $('hdrLibName').textContent = libTitle;
+    $('hdrSub').textContent = (pName ? pName + ' · ' : '') + libBooks.length + ' Books' + (wishCount ? ' · ' + wishCount + ' Wishlist' : '');
+    $('btnToggleView').textContent = viewMode === 'grid' ? '☰' : '⊞';
+    $('btnToggleView').style.display = activeTab === 'library' ? 'flex' : 'none';
+    $('libraryControls').style.display = activeTab === 'library' ? 'block' : 'none';
+    $('fabAdd').style.display = activeTab === 'insights' ? 'none' : 'flex';
+
+    const allShelves = getAllShelvesMeta();
+    const names = ['All', ...allShelves.map(s => s.name)];
+    if (!names.includes(activeShelfChip)) activeShelfChip = 'All';
+
+    $('shelfChips').innerHTML = names.map(s =>
+      '<button type="button" class="chip' + (s === activeShelfChip ? ' active' : '') + '" data-shelf-chip="' + esc(s) + '">' + esc(s) + '</button>'
+    ).join('');
+
+    $('shelfDatalist').innerHTML = allShelves.map(s => '<option value="' + esc(s.name) + '">').join('');
+  }
+
+  // --- Render Tabs ---
+  function render() {
+    renderHeader();
+    if (activeTab === 'library') renderLibraryTab();
+    else if (activeTab === 'shelves') renderShelvesTab();
+    else if (activeTab === 'lending') renderLendingTab();
+    else if (activeTab === 'insights') renderInsightsTab();
+  }
+
+  function renderLibraryTab() {
+    const q = $('searchInput').value.trim().toLowerCase();
+    $('searchClear').style.display = q ? 'block' : 'none';
+    const fList = $('filterListType').value;
+    const fStatus = $('filterStatus').value;
+    const fLang = $('filterLang').value;
+    const sortBy = $('sortBy').value;
+
+    let list = books.slice();
+    if (fList !== 'all') list = list.filter(b => (b.listType || 'library') === fList);
+    if (activeShelfChip !== 'All') list = list.filter(b => (b.shelf || '').trim() === activeShelfChip);
+    if (fStatus !== 'all') list = list.filter(b => (b.status || 'Unread') === fStatus);
+    if (fLang !== 'all') list = list.filter(b => (b.language || 'English') === fLang);
+    if (q) {
+      list = list.filter(b =>
+        (b.title || '').toLowerCase().includes(q) ||
+        (b.author || '').toLowerCase().includes(q) ||
+        (b.isbn || '').toLowerCase().includes(q) ||
+        (b.shelf || '').toLowerCase().includes(q) ||
+        (b.lentTo || '').toLowerCase().includes(q)
+      );
+    }
+
+    list.sort((a, b) => {
+      if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
+      if (sortBy === 'author') return (a.author || '').localeCompare(b.author || '');
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    if (!list.length) {
+      $('mainContent').innerHTML =
+        '<div class="empty-state">' +
+          '<div class="empty-emoji">📚</div>' +
+          '<div class="empty-title">' + (q ? 'No matching books' : 'Your Library is Empty') + '</div>' +
+          '<div class="empty-desc">' + (q ? 'Try another keyword or clear filters.' : 'Tap + to snap a Tamil/English book cover with AI, scan a barcode, or add manually.') + '</div>' +
+          (!q && books.length === 0
+            ? '<div class="btn-row">' +
+                '<button type="button" class="btn btn-ai" id="emptyAiBtn">✨ Snap Cover (AI)</button>' +
+                '<button type="button" class="btn btn-primary" id="emptyScanBtn">📷 Scan Barcode</button>' +
+                '<button type="button" class="btn btn-outline" id="emptySampleBtn">Load Samples</button>' +
+              '</div>'
+            : '') +
+        '</div>';
+      const ea = $('emptyAiBtn'); if (ea) ea.addEventListener('click', () => openAiCoverModal(''));
+      const es = $('emptyScanBtn'); if (es) es.addEventListener('click', openScannerModal);
+      const esa = $('emptySampleBtn'); if (esa) esa.addEventListener('click', loadSampleBooks);
+      return;
+    }
+
+    const cls = viewMode === 'grid' ? 'book-grid' : 'book-list';
+    $('mainContent').innerHTML = '<div class="' + cls + '">' + list.map(bookCardHtml).join('') + '</div>';
+  }
+
+  function renderShelvesTab() {
+    const libBooks = books.filter(b => (b.listType || 'library') === 'library');
+
+    if (openedShelfName !== null) {
+      const shelfBooks = openedShelfName === '__UNSHELVED__'
+        ? libBooks.filter(b => !(b.shelf && b.shelf.trim()))
+        : libBooks.filter(b => (b.shelf || '').trim() === openedShelfName);
+
+      const displayTitle = openedShelfName === '__UNSHELVED__' ? 'Unshelved Books' : openedShelfName;
+      const uniqueAuthors = new Set(shelfBooks.map(b => (b.author || 'Unknown Author').trim())).size;
+
+      $('mainContent').innerHTML =
+        '<div class="drill-bar">' +
+          '<div class="drill-left">' +
+            '<button type="button" class="back-btn" id="btnBackShelves">←</button>' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(displayTitle) + '</div>' +
+              '<div style="font-size:12px;color:var(--muted);">' + shelfBooks.length + ' books · ' + uniqueAuthors + ' authors</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="btnToggleShelfGroup">' +
+            (shelfGroupByAuthor ? '👤 By Author' : '☰ Flat List') +
+          '</button>' +
+        '</div>' +
+        (shelfGroupByAuthor
+          ? renderAuthorGroupedList(shelfBooks)
+          : (shelfBooks.length
+              ? '<div class="book-list">' + shelfBooks.map(bookCardHtml).join('') + '</div>'
+              : '<div class="empty-state"><div class="empty-emoji">📚</div><div class="empty-title">Empty Shelf</div><div class="empty-desc">Tap + to add books into "' + esc(displayTitle) + '".</div></div>')
+        );
+
+      $('btnBackShelves').addEventListener('click', () => { openedShelfName = null; render(); });
+      $('btnToggleShelfGroup').addEventListener('click', () => { shelfGroupByAuthor = !shelfGroupByAuthor; render(); });
+      return;
+    }
+
+    const allShelves = getAllShelvesMeta();
+    const unshelvedCount = libBooks.filter(b => !(b.shelf && b.shelf.trim())).length;
+
+    let html =
+      '<div class="page-head">' +
+        '<div>' +
+          '<h1 class="page-title">Shelves</h1>' +
+          '<p class="page-sub">Organize by shelf & split automatically by author</p>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary btn-sm" id="btnOpenNewShelf">+ Shelf</button>' +
+      '</div>' +
+      '<div class="segmented seg-2">' +
+        '<button type="button" class="seg-btn' + (shelvesSubTab === 'shelves' ? ' active' : '') + '" data-shelf-sub="shelves">My Shelves (' + allShelves.length + ')</button>' +
+        '<button type="button" class="seg-btn' + (shelvesSubTab === 'authors' ? ' active' : '') + '" data-shelf-sub="authors">By Author</button>' +
+      '</div>';
+
+    if (shelvesSubTab === 'authors') {
+      html += renderAuthorGroupedList(libBooks);
+    } else {
+      html += '<div class="shelves-grid">' +
+        allShelves.map(sh => {
+          const items = libBooks.filter(b => (b.shelf || '').trim() === sh.name);
+          const authorsCnt = new Set(items.map(b => (b.author || 'Unknown').trim())).size;
+          return '<div class="shelf-card" data-open-shelf="' + esc(sh.name) + '">' +
+            '<div class="shelf-top">' +
+              '<div class="shelf-icon">' + esc(sh.icon) + '</div>' +
+              '<span class="shelf-count-pill">' + items.length + ' books</span>' +
+            '</div>' +
+            '<div>' +
+              '<div class="shelf-name">' + esc(sh.name) + '</div>' +
+              '<div class="shelf-meta">' + (authorsCnt ? authorsCnt + (authorsCnt === 1 ? ' author' : ' authors') : 'Tap to view') + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+        (unshelvedCount > 0
+          ? '<div class="shelf-card" data-open-shelf="__UNSHELVED__">' +
+              '<div class="shelf-top">' +
+                '<div class="shelf-icon">📦</div>' +
+                '<span class="shelf-count-pill">' + unshelvedCount + ' books</span>' +
+              '</div>' +
+              '<div>' +
+                '<div class="shelf-name">Unshelved</div>' +
+                '<div class="shelf-meta">Not assigned to a shelf</div>' +
+              '</div>' +
+            '</div>'
+          : '') +
+      '</div>';
+    }
+
+    $('mainContent').innerHTML = html;
+
+    const btnNs = $('btnOpenNewShelf');
+    if (btnNs) btnNs.addEventListener('click', () => {
+      $('nsName').value = '';
+      openModal('modalNewShelf');
+      setTimeout(() => $('nsName').focus(), 120);
+    });
+    $('mainContent').querySelectorAll('[data-shelf-sub]').forEach(btn => {
+      btn.addEventListener('click', () => { shelvesSubTab = btn.dataset.shelfSub; render(); });
+    });
+    $('mainContent').querySelectorAll('[data-open-shelf]').forEach(card => {
+      card.addEventListener('click', () => { openedShelfName = card.dataset.openShelf; render(); });
+    });
+  }
+
+  function renderLendingTab() {
+    const lentBooks = books.filter(b => b.lentTo && b.lentTo.trim());
+    let html =
+      '<div class="page-head">' +
+        '<div>' +
+          '<h1 class="page-title">Lending</h1>' +
+          '<p class="page-sub">Track books borrowed by friends</p>' +
+        '</div>' +
+      '</div>';
+
+    if (!lentBooks.length) {
+      html +=
+        '<div class="empty-state">' +
+          '<div class="empty-emoji">🤝</div>' +
+          '<div class="empty-title">No books lent out</div>' +
+          '<div class="empty-desc">Open any book and enter a friend\'s name in "Lent To" to track it here.</div>' +
+        '</div>';
+    } else {
+      html += '<div class="book-list">' + lentBooks.map(bookCardHtml).join('') + '</div>';
+    }
+    $('mainContent').innerHTML = html;
+  }
+
+  function renderInsightsTab() {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const libBooks = books.filter(b => (b.listType || 'library') === 'library');
+    const finishedAll = libBooks.filter(b => b.status === 'Read');
+
+    const getFinishDate = (b) => {
+      if (b.finishedDate) {
+        const d = new Date(b.finishedDate + 'T12:00:00');
+        if (!isNaN(d.getTime())) return d;
+      }
+      return b.createdAt ? new Date(b.createdAt) : now;
+    };
+
+    const finishedThisYear = finishedAll.filter(b => getFinishDate(b).getFullYear() === curYear);
+    const totalPagesRead = finishedAll.reduce((sum, b) => sum + (Number(b.pages) || 0), 0);
+    const totalValue = libBooks.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
+
+    let periodBooks = [];
+    let periodEmptyText = '';
+    if (insightPeriod === 'week') {
+      const cutoff = new Date(now.getTime() - 7 * 86400000);
+      periodBooks = finishedAll.filter(b => getFinishDate(b) >= cutoff);
+      periodEmptyText = 'No books finished in the last 7 days.';
+    } else if (insightPeriod === 'month') {
+      const cutoff = new Date(now.getTime() - 30 * 86400000);
+      periodBooks = finishedAll.filter(b => getFinishDate(b) >= cutoff);
+      periodEmptyText = 'No books finished in the last 30 days.';
+    } else if (insightPeriod === '1year') {
+      const cutoff = new Date(now.getTime() - 365 * 86400000);
+      periodBooks = finishedAll.filter(b => getFinishDate(b) >= cutoff);
+      periodEmptyText = 'No books finished in the last 12 months.';
+    } else {
+      periodBooks = finishedAll.slice();
+      periodEmptyText = 'Mark any book as Finished to see your lifetime progress.';
+    }
+
+    let finishedSectionInner = '';
+    if (periodBooks.length === 0) {
+      finishedSectionInner =
+        '<div class="ins-empty">' +
+          '<div class="ins-empty-circle">' +
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' +
+          '</div>' +
+          '<div class="ins-empty-title">Nothing finished yet</div>' +
+          '<div class="ins-empty-sub">' + esc(periodEmptyText) + '</div>' +
+        '</div>';
+    } else {
+      const buckets = [];
+      if (insightPeriod === '1year') {
+        const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        for (let i = 5; i >= 0; i--) {
+          const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const cnt = periodBooks.filter(b => {
+            const fd = getFinishDate(b);
+            return fd.getFullYear() === dt.getFullYear() && fd.getMonth() === dt.getMonth();
+          }).length;
+          buckets.push({ lbl: mNames[dt.getMonth()], cnt });
+        }
+      } else if (insightPeriod === 'lifetime') {
+        const yMap = {};
+        periodBooks.forEach(b => { const y = getFinishDate(b).getFullYear(); yMap[y] = (yMap[y] || 0) + 1; });
+        Object.keys(yMap).sort().slice(-6).forEach(y => buckets.push({ lbl: String(y), cnt: yMap[y] }));
+      } else {
+        const days = insightPeriod === 'week' ? 7 : 4;
+        for (let i = days - 1; i >= 0; i--) {
+          if (insightPeriod === 'week') {
+            const dt = new Date(now.getTime() - i * 86400000);
+            const cnt = periodBooks.filter(b => getFinishDate(b).toDateString() === dt.toDateString()).length;
+            buckets.push({ lbl: dt.toLocaleDateString('en-US', { weekday: 'short' }), cnt });
+          } else {
+            const end = new Date(now.getTime() - i * 7 * 86400000);
+            const start = new Date(end.getTime() - 7 * 86400000);
+            const cnt = periodBooks.filter(b => { const fd = getFinishDate(b); return fd >= start && fd <= end; }).length;
+            buckets.push({ lbl: 'W' + (4 - i), cnt });
+          }
+        }
+      }
+      const maxB = Math.max(1, ...buckets.map(x => x.cnt));
+      finishedSectionInner =
+        '<div class="fin-chart">' +
+          buckets.map(bk => {
+            const h = bk.cnt ? Math.max(14, Math.round((bk.cnt / maxB) * 76)) : 4;
+            return '<div class="fin-col">' +
+              '<div class="fin-num">' + (bk.cnt || '') + '</div>' +
+              '<div class="fin-bar' + (bk.cnt ? '' : ' zero') + '" style="height:' + h + 'px"></div>' +
+              '<div class="fin-lbl">' + esc(bk.lbl) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<div class="book-list">' + periodBooks.slice(0, 5).map(bookCardHtml).join('') + '</div>';
+    }
+
+    const tamilCnt = libBooks.filter(b => b.language === 'Tamil').length;
+    const engCnt = libBooks.filter(b => b.language === 'English').length;
+    const readingCnt = libBooks.filter(b => b.status === 'Reading').length;
+    const unreadCnt = libBooks.filter(b => (b.status || 'Unread') === 'Unread').length;
+    const totalForPct = Math.max(1, libBooks.length);
+
+    const authorMap = {};
+    libBooks.forEach(b => {
+      const a = (b.author || 'Unknown').trim();
+      authorMap[a] = (authorMap[a] || 0) + 1;
+    });
+    const topAuthors = Object.entries(authorMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const maxAuth = topAuthors.length ? topAuthors[0][1] : 1;
+
+    const goal = (profile && profile.goal) ? Number(profile.goal) : 12;
+    const goalPct = Math.min(100, Math.round((finishedThisYear.length / Math.max(1, goal)) * 100));
+
+    $('mainContent').innerHTML =
+      '<div class="page-head">' +
+        '<div>' +
+          '<h1 class="page-title">Insights</h1>' +
+          '<p class="page-sub">Your reading life at a glance</p>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="insight-grid">' +
+        '<div class="insight-card c-teal">' +
+          '<div class="ins-top">' +
+            '<div class="ins-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>' +
+            '<div class="ins-label">Total books</div>' +
+          '</div>' +
+          '<div class="ins-value">' + libBooks.length + '</div>' +
+        '</div>' +
+
+        '<div class="insight-card c-green">' +
+          '<div class="ins-top">' +
+            '<div class="ins-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg></div>' +
+            '<div class="ins-label">Finished ' + curYear + '</div>' +
+          '</div>' +
+          '<div class="ins-value">' + finishedThisYear.length + '</div>' +
+        '</div>' +
+
+        '<div class="insight-card c-blue">' +
+          '<div class="ins-top">' +
+            '<div class="ins-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>' +
+            '<div class="ins-label">Pages read</div>' +
+          '</div>' +
+          '<div class="ins-value">' + totalPagesRead.toLocaleString('en-IN') + '</div>' +
+        '</div>' +
+
+        '<div class="insight-card c-amber">' +
+          '<div class="ins-top">' +
+            '<div class="ins-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01"/></svg></div>' +
+            '<div class="ins-label">Library value</div>' +
+          '</div>' +
+          '<div class="ins-value">' + esc(formatINR(totalValue)) + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="section-card">' +
+        '<h2 class="sec-title">Books Finished</h2>' +
+        '<p class="sec-sub">' + (periodBooks.length ? periodBooks.length + (periodBooks.length === 1 ? ' book' : ' books') + ' in this period' : 'None in this period') + '</p>' +
+        '<div class="segmented">' +
+          '<button type="button" class="seg-btn' + (insightPeriod === 'week' ? ' active' : '') + '" data-period="week">Week</button>' +
+          '<button type="button" class="seg-btn' + (insightPeriod === 'month' ? ' active' : '') + '" data-period="month">Month</button>' +
+          '<button type="button" class="seg-btn' + (insightPeriod === '1year' ? ' active' : '') + '" data-period="1year">1 Year</button>' +
+          '<button type="button" class="seg-btn' + (insightPeriod === 'lifetime' ? ' active' : '') + '" data-period="lifetime">Lifetime</button>' +
+        '</div>' +
+        finishedSectionInner +
+      '</div>' +
+
+      '<div class="section-card">' +
+        '<h2 class="sec-title">Library Breakdown</h2>' +
+        '<p class="sec-sub">How your collection is composed</p>' +
+
+        '<div class="bar-row">' +
+          '<div class="bar-meta"><span>' + curYear + ' Reading Goal</span><strong>' + finishedThisYear.length + ' / ' + goal + ' (' + goalPct + '%)</strong></div>' +
+          '<div class="bar-track"><div class="bar-fill green" style="width:' + goalPct + '%"></div></div>' +
+        '</div>' +
+
+        '<div class="divider-label">By Language</div>' +
+        '<div class="bar-row"><div class="bar-meta"><span>தமிழ் (Tamil)</span><strong>' + tamilCnt + '</strong></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(tamilCnt/totalForPct*100) + '%"></div></div></div>' +
+        '<div class="bar-row"><div class="bar-meta"><span>English</span><strong>' + engCnt + '</strong></div>' +
+          '<div class="bar-track"><div class="bar-fill blue" style="width:' + Math.round(engCnt/totalForPct*100) + '%"></div></div></div>' +
+
+        '<div class="divider-label">By Reading Status</div>' +
+        '<div class="bar-row"><div class="bar-meta"><span>Finished</span><strong>' + finishedAll.length + '</strong></div>' +
+          '<div class="bar-track"><div class="bar-fill green" style="width:' + Math.round(finishedAll.length/totalForPct*100) + '%"></div></div></div>' +
+        '<div class="bar-row"><div class="bar-meta"><span>Reading Now</span><strong>' + readingCnt + '</strong></div>' +
+          '<div class="bar-track"><div class="bar-fill amber" style="width:' + Math.round(readingCnt/totalForPct*100) + '%"></div></div></div>' +
+        '<div class="bar-row"><div class="bar-meta"><span>Unread</span><strong>' + unreadCnt + '</strong></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(unreadCnt/totalForPct*100) + '%"></div></div></div>' +
+
+        (topAuthors.length
+          ? '<div class="divider-label">Top Authors</div>' + topAuthors.map(([name, cnt]) =>
+              '<div class="bar-row"><div class="bar-meta"><span>' + esc(name) + '</span><strong>' + cnt + '</strong></div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(cnt/maxAuth*100) + '%"></div></div></div>'
+            ).join('')
+          : '') +
+      '</div>';
+
+    $('mainContent').querySelectorAll('[data-period]').forEach(btn => {
+      btn.addEventListener('click', () => { insightPeriod = btn.dataset.period; renderInsightsTab(); });
+    });
+  }
+
+  // --- Book Detail View ---
+  function openBookDetail(id) {
+    const b = books.find(x => x.id === id);
+    if (!b) return;
+    $('detailBody').innerHTML =
+      '<div class="modal-header">' +
+        '<div class="modal-title">Book Details</div>' +
+        '<button type="button" class="close-btn" id="closeDetailBtn">×</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:14px;margin-bottom:14px;">' +
+        coverHtml(b) +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:17px;font-weight:800;line-height:1.3;">' + esc(b.title) + '</div>' +
+          '<div style="font-size:14px;color:var(--muted);margin-top:4px;">' + esc(b.author) + '</div>' +
+          '<div class="badges" style="margin-top:10px;">' +
+            '<span class="badge badge-shelf">' + esc(b.language || 'English') + '</span>' +
+            (b.shelf ? '<span class="badge">' + esc(b.shelf) + '</span>' : '') +
+            '<span class="badge">' + esc(b.status === 'Read' ? 'Finished' : (b.status || 'Unread')) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      (b.pages ? '<div style="font-size:13px;margin-bottom:6px;"><strong>Pages:</strong> ' + esc(b.pages) + '</div>' : '') +
+      (b.price ? '<div style="font-size:13px;margin-bottom:6px;"><strong>Price:</strong> ₹' + esc(b.price) + '</div>' : '') +
+      (b.finishedDate && b.status === 'Read' ? '<div style="font-size:13px;margin-bottom:6px;color:var(--success);"><strong>Finished on:</strong> ' + esc(b.finishedDate) + '</div>' : '') +
+      (b.isbn ? '<div style="font-size:13px;margin-bottom:6px;"><strong>ISBN:</strong> ' + esc(b.isbn) + '</div>' : '') +
+      (b.publisher ? '<div style="font-size:13px;margin-bottom:6px;"><strong>Publisher:</strong> ' + esc(b.publisher) + '</div>' : '') +
+      (b.lentTo ? '<div style="font-size:13px;margin-bottom:6px;color:var(--danger);"><strong>Lent To:</strong> ' + esc(b.lentTo) + '</div>' : '') +
+      (b.notes ? '<div style="font-size:13px;background:var(--card-2);padding:10px;border-radius:11px;margin:10px 0;">' + esc(b.notes) + '</div>' : '') +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">' +
+        '<button type="button" class="btn btn-primary btn-sm" id="detEditBtn">✏️ Edit</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="detStatusBtn">✓ Cycle Status</button>' +
+        (b.listType === 'wishlist' ? '<button type="button" class="btn btn-outline btn-sm" id="detMoveLibBtn">📚 Move to Library</button>' : '') +
+        (b.lentTo ? '<button type="button" class="btn btn-outline btn-sm" id="detReturnBtn">↩ Mark Returned</button>' : '') +
+      '</div>';
+
+    $('closeDetailBtn').addEventListener('click', () => closeModal('modalDetail'));
+    $('detEditBtn').addEventListener('click', () => { closeModal('modalDetail'); openBookForm(b); });
+    $('detStatusBtn').addEventListener('click', () => {
+      const order = ['Unread', 'Reading', 'Read'];
+      b.status = order[(order.indexOf(b.status || 'Unread') + 1) % 3];
+      if (b.status === 'Read' && !b.finishedDate) b.finishedDate = todayIso();
+      saveBooks(); render(); openBookDetail(b.id);
+      showToast('Status: ' + (b.status === 'Read' ? 'Finished' : b.status));
+    });
+    const ml = $('detMoveLibBtn');
+    if (ml) ml.addEventListener('click', () => { b.listType = 'library'; saveBooks(); closeModal('modalDetail'); render(); showToast('Moved to My Library!'); });
+    const rb = $('detReturnBtn');
+    if (rb) rb.addEventListener('click', () => { b.lentTo = ''; saveBooks(); closeModal('modalDetail'); render(); showToast('Marked as returned!'); });
+    openModal('modalDetail');
+  }
+
+  // --- Add / Edit Book Form ---
+  function updateCoverPreview(url) {
+    const el = $('fCoverPreview');
+    el.innerHTML = url ? '<img src="' + esc(url) + '" alt="" style="width:100%;height:100%;object-fit:cover;">' : '📘';
+  }
+
+  function openBookForm(prefill, bannerInfo) {
+    hideToast();
+    const isEdit = prefill && prefill.id;
+    const defaultShelf = (openedShelfName && openedShelfName !== '__UNSHELVED__')
+      ? openedShelfName
+      : (activeShelfChip !== 'All' ? activeShelfChip : '');
+
+    $('formTitle').textContent = isEdit ? 'Edit Book' : 'Add Book';
+    $('fId').value = isEdit ? prefill.id : '';
+    $('fTitle').value = (prefill && prefill.title) || '';
+    $('fAuthor').value = (prefill && prefill.author) || '';
+    $('fShelf').value = (prefill && prefill.shelf) || defaultShelf;
+    $('fLang').value = (prefill && prefill.language) || detectLanguage((prefill && prefill.title) || '');
+    $('fStatus').value = (prefill && prefill.status) || 'Unread';
+    $('fFinishedDate').value = (prefill && prefill.finishedDate) || '';
+    $('fPages').value = (prefill && prefill.pages) || '';
+    $('fPrice').value = (prefill && prefill.price) || '';
+    $('fListType').value = (prefill && prefill.listType) || 'library';
+    $('fIsbn').value = (prefill && prefill.isbn) || '';
+    $('fPublisher').value = (prefill && prefill.publisher) || '';
+    $('fCoverUrl').value = (prefill && prefill.cover) || '';
+    $('fCoverFile').value = '';
+    $('fLentTo').value = (prefill && prefill.lentTo) || '';
+    $('fNotes').value = (prefill && prefill.notes) || '';
+    $('btnDeleteBook').style.display = isEdit ? 'inline-flex' : 'none';
+    updateCoverPreview($('fCoverUrl').value);
+
+    const banner = $('formBanner');
+    if (bannerInfo && bannerInfo.text) {
+      let inner = '<div>' + bannerInfo.text + '</div>';
+      if (bannerInfo.missingIsbn) {
+        const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(bannerInfo.missingIsbn + ' book');
+        inner += '<div class="banner-actions">' +
+          '<button type="button" class="btn btn-ai btn-sm" id="bannerAiSnap">✨ Snap Front Cover (AI)</button>' +
+          '<a class="btn btn-outline btn-sm" href="' + gUrl + '" target="_blank" rel="noopener">🔍 Search ISBN on Google</a>' +
+        '</div>';
+      }
+      banner.innerHTML = inner;
+      banner.className = 'info-banner' + (bannerInfo.ok ? ' ok' : '');
+      banner.style.display = 'block';
+
+      const bAi = $('bannerAiSnap');
+      if (bAi) bAi.addEventListener('click', () => {
+        const curIsbn = $('fIsbn').value.trim();
+        closeModal('modalBookForm');
+        openAiCoverModal(curIsbn);
+      });
+    } else {
+      banner.style.display = 'none';
+    }
+    openModal('modalBookForm');
+  }
+
+  $('btnGoogleIsbn').addEventListener('click', () => {
+    const isbn = $('fIsbn').value.trim();
+    const title = $('fTitle').value.trim();
+    const q = isbn ? (isbn + ' book') : (title ? (title + ' book') : '');
+    if (!q) { showToast('Enter an ISBN or Book Title first'); return; }
+    window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  });
+
+  $('btnFormAiSnap').addEventListener('click', () => {
+    const curIsbn = $('fIsbn').value.trim();
+    closeModal('modalBookForm');
+    openAiCoverModal(curIsbn);
+  });
+
+  $('fStatus').addEventListener('change', (e) => {
+    if (e.target.value === 'Read' && !$('fFinishedDate').value) $('fFinishedDate').value = todayIso();
+  });
+  $('fCoverUrl').addEventListener('input', (e) => updateCoverPreview(e.target.value.trim()));
+  $('fCoverFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImageFile(file, 260, 0.72).then(dataUrl => {
+      $('fCoverUrl').value = dataUrl;
+      updateCoverPreview(dataUrl);
+      showToast('Cover photo attached!');
+    });
+  });
+
+  function compressImageFile(file, maxW, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => reject(new Error('Image load failed'));
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => reject(new Error('File read failed'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $('bookForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = $('fId').value;
+    const title = $('fTitle').value.trim();
+    const author = $('fAuthor').value.trim();
+    const shelf = $('fShelf').value.trim();
+    const isbn = $('fIsbn').value.trim().replace(/[^0-9Xx]/g, '');
+    const status = $('fStatus').value;
+    let finishedDate = $('fFinishedDate').value;
+    if (status === 'Read' && !finishedDate) finishedDate = todayIso();
+
+    if (!id) {
+      const dup = books.find(b =>
+        (isbn && b.isbn && b.isbn.replace(/[^0-9Xx]/g, '') === isbn) ||
+        (b.title.trim().toLowerCase() === title.toLowerCase() && b.author.trim().toLowerCase() === author.toLowerCase())
+      );
+      if (dup && !confirm('"' + dup.title + '" is already in your shelf! Add another copy anyway?')) return;
+    }
+
+    if (shelf && !customShelves.some(s => s.name.toLowerCase() === shelf.toLowerCase())) {
+      customShelves.push({ name: shelf, icon: '📚' });
+      saveShelves();
+    }
+
+    const record = {
+      id: id || uid(),
+      title, author, shelf,
+      language: $('fLang').value,
+      status,
+      finishedDate,
+      pages: $('fPages').value ? Number($('fPages').value) : '',
+      price: $('fPrice').value ? Number($('fPrice').value) : '',
+      listType: $('fListType').value,
+      isbn,
+      publisher: $('fPublisher').value.trim(),
+      cover: $('fCoverUrl').value.trim(),
+      lentTo: $('fLentTo').value.trim(),
+      notes: $('fNotes').value.trim(),
+      createdAt: id ? (books.find(x => x.id === id)?.createdAt || Date.now()) : Date.now()
+    };
+
+    if (id) {
+      const idx = books.findIndex(x => x.id === id);
+      if (idx >= 0) books[idx] = record;
+    } else {
+      books.unshift(record);
+    }
+    saveBooks();
+    closeModal('modalBookForm');
+    render();
+    showToast(id ? 'Book updated!' : 'Book added to shelf!');
+  });
+
+  $('btnDeleteBook').addEventListener('click', () => {
+    const id = $('fId').value;
+    if (!id || !confirm('Delete this book from your shelf?')) return;
+    books = books.filter(b => b.id !== id);
+    saveBooks();
+    closeModal('modalBookForm');
+    render();
+    showToast('Book deleted.');
+  });
+
+  // --- AI BOOK COVER SCANNER (Gemini API) ---
+  function showAiModalSection(section) {
+    $('aiSetupView').style.display = section === 'setup' ? 'block' : 'none';
+    $('aiReadyView').style.display = section === 'ready' ? 'block' : 'none';
+    $('aiLoadingView').style.display = section === 'loading' ? 'block' : 'none';
+  }
+
+  function openAiCoverModal(existingIsbn) {
+    pendingIsbnForAi = existingIsbn || '';
+    closeModal('modalAddMenu');
+    const key = getGeminiKey();
+    if (!key) {
+      $('aiKeyInput').value = '';
+      showAiModalSection('setup');
+    } else {
+      showAiModalSection('ready');
+    }
+    openModal('modalAiCover');
+  }
+
+  $('aiKeyForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = $('aiKeyInput').value.trim();
+    if (!key) return;
+    setGeminiKey(key);
+    showToast('Gemini API Key saved!');
+    showAiModalSection('ready');
+  });
+
+  $('btnAiChangeKey').addEventListener('click', () => {
+    $('aiKeyInput').value = getGeminiKey();
+    showAiModalSection('setup');
+  });
+
+  $('btnAiTakePhoto').addEventListener('click', () => {
+    $('aiCoverFileInput').value = '';
+    $('aiCoverFileInput').click();
+  });
+
+  $('btnAiPickGallery').addEventListener('click', () => {
+    $('aiCoverGalleryInput').value = '';
+    $('aiCoverGalleryInput').click();
+  });
+
+  async function callGeminiCoverOcr(apiKey, base64Jpeg) {
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    const promptText =
+      'Read this book cover image carefully and extract its details as strict JSON with these exact keys: ' +
+      '{"title":"","author":"","publisher":"","language":"Tamil or English or Other","shelf":"","price":"","isbn":""}. ' +
+      'Rules: ' +
+      '1) If the cover text is in Tamil script, write title, author, and publisher accurately in Tamil Unicode script (தமிழ்). Do NOT transliterate Tamil titles to English. ' +
+      '2) If author is not printed on the cover but you recognize this well-known book, fill in the author name; otherwise leave empty string. ' +
+      '3) For shelf, suggest one short category like "Tamil Novels", "History", "Science", "Self-Help", "Fiction", or "Biography". ' +
+      '4) For price, return digits only if printed on the cover, else empty string. ' +
+      '5) Return ONLY valid JSON with no markdown fences or extra commentary.';
+
+    let lastErr = 'Request failed';
+    for (const model of models) {
+      try {
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey);
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inlineData: { mimeType: 'image/jpeg', data: base64Jpeg } }
+              ]
+            }],
+            generationConfig: { temperature: 0.1 }
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          lastErr = (data && data.error && data.error.message) || ('HTTP ' + resp.status);
+          if (resp.status === 400 || resp.status === 403) throw new Error(lastErr);
+          continue;
+        }
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          return JSON.parse(jsonMatch[0]);
+        }
+      } catch (err) {
+        lastErr = err.message || lastErr;
+        if (/API key|permission|invalid/i.test(lastErr)) throw new Error(lastErr);
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  async function handleAiCoverFile(file) {
+    if (!file) return;
+    const apiKey = getGeminiKey();
+    if (!apiKey) { showAiModalSection('setup'); return; }
+
+    showAiModalSection('loading');
+    $('aiLoadingSub').textContent = 'Reading Tamil / English title, author & publisher...';
+
+    try {
+      // High-res copy for accurate Tamil OCR + light thumbnail for local storage
+      const [ocrDataUrl, thumbDataUrl] = await Promise.all([
+        compressImageFile(file, 960, 0.85),
+        compressImageFile(file, 260, 0.72)
+      ]);
+      const base64 = ocrDataUrl.split(',')[1];
+      const info = await callGeminiCoverOcr(apiKey, base64);
+
+      closeModal('modalAiCover');
+      const detectedLang = (info.language === 'Tamil' || info.language === 'English' || info.language === 'Other')
+        ? info.language
+        : detectLanguage(info.title || '');
+
+      openBookForm({
+        title: (info.title || '').trim(),
+        author: (info.author || '').trim(),
+        publisher: (info.publisher || '').trim(),
+        shelf: (info.shelf || '').trim(),
+        language: detectedLang,
+        price: String(info.price || '').replace(/[^0-9]/g, ''),
+        isbn: (info.isbn || pendingIsbnForAi || '').replace(/[^0-9Xx]/g, ''),
+        cover: thumbDataUrl
+      }, {
+        ok: true,
+        text: '✨ <strong>AI read your book cover!</strong> Check the Tamil/English spelling & tap Save Book.'
+      });
+    } catch (err) {
+      showAiModalSection('ready');
+      showToast('AI Scan error: ' + (err.message || 'Check your API key / internet'));
+    }
+  }
+
+  $('aiCoverFileInput').addEventListener('change', (e) => handleAiCoverFile(e.target.files && e.target.files[0]));
+  $('aiCoverGalleryInput').addEventListener('change', (e) => handleAiCoverFile(e.target.files && e.target.files[0]));
+
+  // --- Multi-Stage Book API Lookup ---
+  async function fetchGoogleBooks(queryStr) {
+    try {
+      const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(queryStr) + '&maxResults=3');
+      const d = await r.json();
+      if (d.items && d.items.length > 0) {
+        const info = d.items[0].volumeInfo || {};
+        if (info.title) {
+          const title = info.title;
+          const cover = info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '').replace(/^http:/, 'https:') : '';
+          return {
+            title,
+            author: (info.authors || []).join(', '),
+            publisher: info.publisher || '',
+            pages: info.pageCount || '',
+            cover,
+            language: info.language === 'ta' ? 'Tamil' : detectLanguage(title),
+            source: 'Google Books'
+          };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function fetchOpenLibrary(isbn) {
+    try {
+      const r = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:' + encodeURIComponent(isbn) + '&format=json&jscmd=data');
+      const d = await r.json();
+      const item = d['ISBN:' + isbn];
+      if (item && item.title) {
+        return {
+          title: item.title,
+          author: (item.authors || []).map(a => a.name).join(', '),
+          publisher: (item.publishers || []).map(p => p.name).join(', '),
+          pages: item.number_of_pages || '',
+          cover: (item.cover && (item.cover.medium || item.cover.small)) || '',
+          language: detectLanguage(item.title),
+          source: 'Open Library'
+        };
+      }
+    } catch (e) {}
+    try {
+      const r2 = await fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(isbn) + '&limit=1');
+      const d2 = await r2.json();
+      if (d2.docs && d2.docs.length > 0 && d2.docs[0].title) {
+        const doc = d2.docs[0];
+        return {
+          title: doc.title,
+          author: (doc.author_name || []).join(', '),
+          publisher: (doc.publisher || [])[0] || '',
+          pages: doc.number_of_pages_median || '',
+          cover: doc.cover_i ? 'https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg' : '',
+          language: detectLanguage(doc.title),
+          source: 'Open Library'
+        };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function lookupByIsbn(rawIsbn) {
+    const isbn = String(rawIsbn || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+    if (!isValidIsbn13(isbn) && !isValidIsbn10(isbn)) {
+      showToast('Invalid ISBN: ' + isbn + ' (Must be valid 978/979 ISBN)');
+      return;
+    }
+    const existing = books.find(b => b.isbn && b.isbn.replace(/[^0-9Xx]/g, '').toUpperCase() === isbn);
+    if (existing) showToast('Already on your shelf: ' + existing.title);
+
+    showToast('Looking up ISBN ' + isbn + '...');
+    const isbn10 = isbn13To10(isbn);
+    let found = await fetchGoogleBooks('isbn:' + isbn);
+    if (!found && isbn10) found = await fetchGoogleBooks('isbn:' + isbn10);
+    if (!found) found = await fetchGoogleBooks(isbn);
+    if (!found) found = await fetchOpenLibrary(isbn);
+    if (!found && isbn10) found = await fetchOpenLibrary(isbn10);
+
+    if (found) {
+      openBookForm({
+        title: found.title, author: found.author, publisher: found.publisher,
+        pages: found.pages, isbn, cover: found.cover, language: found.language
+      }, {
+        ok: true,
+        text: '✅ Auto-filled from <strong>' + esc(found.source) + '</strong> (ISBN: ' + esc(isbn) + '). Check details & tap Save.'
+      });
+      return;
+    }
+
+    openBookForm({ isbn, language: 'Tamil' }, {
+      ok: false,
+      missingIsbn: isbn,
+      text: '⚠️ ISBN <strong>' + esc(isbn) + '</strong> scanned, but this local edition is not in Google Books / Open Library. Snap the front cover with AI or search Google in 1 tap:'
+    });
+  }
+
+  async function runOnlineSearch() {
+    const q = $('onlineQuery').value.trim();
+    if (!q) return;
+    $('onlineResults').innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);">Searching Google Books & Open Library...</div>';
+
+    let results = [];
+    try {
+      const r1 = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=10');
+      const d1 = await r1.json();
+      if (d1.items) {
+        results = d1.items.map(it => {
+          const v = it.volumeInfo || {};
+          const ids = v.industryIdentifiers || [];
+          const isbn13 = ids.find(x => x.type === 'ISBN_13')?.identifier || ids[0]?.identifier || '';
+          return {
+            title: v.title || 'Untitled',
+            author: (v.authors || []).join(', ') || 'Unknown Author',
+            publisher: v.publisher || '',
+            pages: v.pageCount || '',
+            isbn: isbn13,
+            cover: v.imageLinks ? (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail || '').replace(/^http:/, 'https:') : '',
+            language: v.language === 'ta' ? 'Tamil' : detectLanguage(v.title || ''),
+            source: 'Google Books'
+          };
+        });
+      }
+    } catch (e) {}
+
+    if (results.length < 4) {
+      try {
+        const r2 = await fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=8');
+        const d2 = await r2.json();
+        if (d2.docs) {
+          d2.docs.forEach(doc => {
+            results.push({
+              title: doc.title || 'Untitled',
+              author: (doc.author_name || []).join(', ') || 'Unknown Author',
+              publisher: (doc.publisher || [])[0] || '',
+              pages: doc.number_of_pages_median || '',
+              isbn: (doc.isbn || [])[0] || '',
+              cover: doc.cover_i ? 'https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg' : '',
+              language: detectLanguage(doc.title || ''),
+              source: 'Open Library'
+            });
+          });
+        }
+      } catch (e) {}
+    }
+
+    if (!results.length) {
+      $('onlineResults').innerHTML =
+        '<div style="text-align:center;padding:20px;color:var(--muted);">No online match found.<br><br>' +
+        '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-primary btn-sm" id="addManualFromSearch">Add "' + esc(q) + '" Manually</button>' +
+          '<a class="btn btn-outline btn-sm" href="https://www.google.com/search?q=' + encodeURIComponent(q + ' book') + '" target="_blank" rel="noopener">🔍 Search Google</a>' +
+        '</div></div>';
+      $('addManualFromSearch').addEventListener('click', () => { closeModal('modalOnline'); openBookForm({ title: q, language: detectLanguage(q) }); });
+      return;
+    }
+
+    $('onlineResults').innerHTML = results.map((r, i) =>
+      '<div class="search-result-item">' +
+        coverHtml(r) +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:14px;font-weight:700;">' + esc(r.title) + '</div>' +
+          '<div style="font-size:12.5px;color:var(--muted);">' + esc(r.author) + '</div>' +
+          '<div style="font-size:11px;color:var(--primary);margin-top:2px;">' + esc(r.source) + (r.pages ? ' · ' + r.pages + 'p' : '') + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-pick="' + i + '">Add</button>' +
+      '</div>'
+    ).join('');
+
+    $('onlineResults').querySelectorAll('[data-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const picked = results[Number(btn.dataset.pick)];
+        closeModal('modalOnline');
+        openBookForm(picked);
+      });
+    });
+  }
+
+  // --- Barcode Scanner ---
+  function loadScannerLib() {
+    return new Promise((resolve, reject) => {
+      if (window.Html5Qrcode) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Could not load barcode library'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function stopScanner() {
+    if (html5QrCode) {
+      try { await html5QrCode.stop(); html5QrCode.clear(); } catch (e) {}
+      html5QrCode = null;
+    }
+    lastScanCode = ''; lastScanTime = 0; isProcessingScan = false;
+  }
+
+  function setScannerStatus(html, cls) {
+    const el = $('scannerStatus');
+    el.innerHTML = html;
+    el.className = 'scanner-pill' + (cls ? ' ' + cls : '');
+  }
+
+  async function openScannerModal() {
+    closeModal('modalAddMenu');
+    $('manualIsbnInput').value = '';
+    $('scanner-box').innerHTML = 'Loading camera scanner...';
+    setScannerStatus('Allow camera permission when asked.', '');
+    openModal('modalScanner');
+
+    try {
+      await loadScannerLib();
+      $('scanner-box').innerHTML = '';
+      lastScanCode = ''; lastScanTime = 0; isProcessingScan = false;
+
+      html5QrCode = new Html5Qrcode('scanner-box', {
+        formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13],
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+      });
+
+      await html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 12, qrbox: { width: 280, height: 110 }, aspectRatio: 1.6 },
+        async (decodedText) => {
+          if (isProcessingScan) return;
+          const clean = String(decodedText || '').replace(/[^0-9]/g, '');
+          if (!isValidIsbn13(clean)) {
+            setScannerStatus('Ignored non-ISBN barcode (' + esc(clean) + '). Point at the <strong>978 / 979</strong> ISBN.', 'warn');
+            return;
+          }
+          const now = Date.now();
+          if (clean !== lastScanCode || (now - lastScanTime) > 2000) {
+            lastScanCode = clean; lastScanTime = now;
+            setScannerStatus('Verifying ISBN <strong>' + esc(clean) + '</strong>... hold steady!', 'ok');
+            return;
+          }
+          isProcessingScan = true;
+          if (navigator.vibrate) navigator.vibrate(100);
+          setScannerStatus('✅ Verified ISBN: <strong>' + esc(clean) + '</strong> — fetching details...', 'ok');
+          await stopScanner();
+          closeModal('modalScanner');
+          lookupByIsbn(clean);
+        },
+        () => {}
+      );
+      setScannerStatus('Hold steady over the <strong>978 / 979 ISBN barcode</strong> on the back cover.', '');
+    } catch (err) {
+      $('scanner-box').innerHTML = '<div style="padding:20px;text-align:center;font-size:13px;">Camera unavailable here.<br>Open in Chrome or type the 13-digit ISBN below.</div>';
+      setScannerStatus('Type the 13-digit number (starting with 978/979) and tap Fetch.', 'warn');
+    }
+  }
+
+  // --- Sample Books & Backup ---
+  function loadSampleBooks() {
+    const samples = [
+      { id: uid(), title: 'பொன்னியின் செல்வன் - பாகம் 1', author: 'கல்கி', shelf: 'Tamil Novels', language: 'Tamil', status: 'Read', finishedDate: todayIso(), pages: 416, price: 320, listType: 'library', isbn: '', publisher: 'Vikatan', cover: '', lentTo: '', notes: 'Classic historical novel', createdAt: Date.now() - 4000 },
+      { id: uid(), title: 'சிவகாமியின் சபதம்', author: 'கல்கி', shelf: 'Tamil Novels', language: 'Tamil', status: 'Unread', finishedDate: '', pages: 620, price: 450, listType: 'library', isbn: '', publisher: 'Vikatan', cover: '', lentTo: '', notes: '', createdAt: Date.now() - 3000 },
+      { id: uid(), title: 'வேள்பாரி', author: 'சு. வெங்கடேசன்', shelf: 'Tamil Novels', language: 'Tamil', status: 'Reading', finishedDate: '', pages: 1120, price: 995, listType: 'library', isbn: '', publisher: 'Vikatan', cover: '', lentTo: '', notes: '', createdAt: Date.now() - 2000 },
+      { id: uid(), title: 'Atomic Habits', author: 'James Clear', shelf: 'Self-Help', language: 'English', status: 'Read', finishedDate: todayIso(), pages: 320, price: 499, listType: 'library', isbn: '9781847941831', publisher: 'Random House', cover: '', lentTo: 'Karthik', notes: 'Great daily system', createdAt: Date.now() - 1000 }
+    ];
+    books = [...samples, ...books];
+    saveBooks();
+    closeModal('modalSettings');
+    render();
+    showToast('4 sample books added!');
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Profile Setup & Editor ---
+  function bindAvatarPicker(containerId, onSelect) {
+    $(containerId).querySelectorAll('.avatar-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $(containerId).querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
+        btn.classList.add('selected');
+        onSelect(btn.dataset.av || btn.dataset.ic);
+      });
+    });
+  }
+
+  bindAvatarPicker('onboardAvatars', (v) => { selectedObAvatar = v; });
+  bindAvatarPicker('editAvatars', (v) => { selectedPrAvatar = v; });
+  bindAvatarPicker('shelfIcons', (v) => { selectedShelfIcon = v; });
+
+  $('onboardForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('obName').value.trim();
+    if (!name) return;
+    const libName = $('obLibName').value.trim() || (name + "'s Shelf");
+    const goal = Number($('obGoal').value) || 12;
+    profile = { name, libName, goal, avatar: selectedObAvatar, createdAt: Date.now() };
+    saveProfile();
+    $('onboardingScreen').classList.remove('open');
+    render();
+    showToast('Welcome, ' + name + '!');
+  });
+
+  function openProfileModal() {
+    const p = profile || { name: '', libName: 'My Shelf', goal: 12, avatar: '📚' };
+    $('prName').value = p.name || '';
+    $('prLibName').value = p.libName || '';
+    $('prGoal').value = p.goal || 12;
+    selectedPrAvatar = p.avatar || '📚';
+    $('editAvatars').querySelectorAll('.avatar-opt').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.av === selectedPrAvatar);
+    });
+    openModal('modalProfile');
+  }
+
+  $('profileForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('prName').value.trim();
+    if (!name) return;
+    profile = {
+      name,
+      libName: $('prLibName').value.trim() || (name + "'s Shelf"),
+      goal: Number($('prGoal').value) || 12,
+      avatar: selectedPrAvatar
+    };
+    saveProfile();
+    closeModal('modalProfile');
+    render();
+    showToast('Profile saved!');
+  });
+
+  $('newShelfForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('nsName').value.trim();
+    if (!name) return;
+    if (customShelves.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+      showToast('Shelf already exists!');
+      return;
+    }
+    customShelves.push({ name, icon: selectedShelfIcon });
+    saveShelves();
+    closeModal('modalNewShelf');
+    render();
+    showToast('Shelf "' + name + '" created!');
+  });
+
+  // --- Event Listeners ---
+  $('btnOpenProfile').addEventListener('click', openProfileModal);
+  $('btnThemeToggle').addEventListener('click', toggleTheme);
+  $('btnSettings').addEventListener('click', () => openModal('modalSettings'));
+  $('btnSettingsAiKey').addEventListener('click', () => {
+    closeModal('modalSettings');
+    $('aiKeyInput').value = getGeminiKey();
+    showAiModalSection('setup');
+    openModal('modalAiCover');
+  });
+  $('btnSettingsProfile').addEventListener('click', () => { closeModal('modalSettings'); openProfileModal(); });
+  $('btnSettingsTheme').addEventListener('click', () => { toggleTheme(); closeModal('modalSettings'); });
+
+  $('btnToggleView').addEventListener('click', () => {
+    viewMode = viewMode === 'list' ? 'grid' : 'list';
+    localStorage.setItem(VIEW_KEY, viewMode);
+    render();
+  });
+
+  $('fabAdd').addEventListener('click', () => openModal('modalAddMenu'));
+  $('optAiCover').addEventListener('click', () => openAiCoverModal(''));
+  $('optScan').addEventListener('click', openScannerModal);
+  $('optOnline').addEventListener('click', () => {
+    closeModal('modalAddMenu'); openModal('modalOnline');
+    setTimeout(() => $('onlineQuery').focus(), 150);
+  });
+  $('optManual').addEventListener('click', () => { closeModal('modalAddMenu'); openBookForm({}); });
+
+  $('btnCloseScanner').addEventListener('click', async () => { await stopScanner(); closeModal('modalScanner'); });
+  $('btnLookupIsbn').addEventListener('click', async () => {
+    const val = $('manualIsbnInput').value.trim();
+    if (!val) return;
+    await stopScanner(); closeModal('modalScanner'); lookupByIsbn(val);
+  });
+
+  $('btnRunOnlineSearch').addEventListener('click', runOnlineSearch);
+  $('onlineQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') runOnlineSearch(); });
+
+  $('searchInput').addEventListener('input', render);
+  $('searchClear').addEventListener('click', () => { $('searchInput').value = ''; render(); });
+  $('filterListType').addEventListener('change', render);
+  $('filterStatus').addEventListener('change', render);
+  $('filterLang').addEventListener('change', render);
+  $('sortBy').addEventListener('change', render);
+
+  $('shelfChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-shelf-chip]');
+    if (!btn) return;
+    activeShelfChip = btn.dataset.shelfChip;
+    render();
+  });
+
+  $('mainContent').addEventListener('click', (e) => {
+    const grp = e.target.closest('[data-toggle-group]');
+    if (grp) { grp.parentElement.classList.toggle('collapsed'); return; }
+    const card = e.target.closest('[data-book-id]');
+    if (card) openBookDetail(card.dataset.bookId);
+  });
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.dataset.tab;
+      if (activeTab !== 'shelves') openedShelfName = null;
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', async (e) => {
+      if (e.target === bg) {
+        if (bg.id === 'modalScanner') await stopScanner();
+        bg.classList.remove('open');
+      }
+    });
+  });
+
+  $('btnExportCsv').addEventListener('click', () => {
+    const headers = ['Title', 'Author', 'Shelf', 'Language', 'Status', 'Finished Date', 'Pages', 'Price (INR)', 'List', 'ISBN', 'Publisher', 'Lent To', 'Notes'];
+    const rows = books.map(b => [b.title, b.author, b.shelf, b.language, b.status, b.finishedDate, b.pages, b.price, b.listType || 'library', b.isbn, b.publisher, b.lentTo, b.notes]
+      .map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
+    downloadFile('my-shelf-books.csv', '\uFEFF' + [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+    showToast('Excel CSV exported!');
+  });
+
+  $('btnExportJson').addEventListener('click', () => {
+    const payload = { version: 4, profile, customShelves, books };
+    downloadFile('my-shelf-backup.json', JSON.stringify(payload, null, 2), 'application/json');
+    showToast('Full JSON backup downloaded!');
+  });
+
+  $('inputImportJson').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (Array.isArray(parsed)) {
+          books = parsed;
+        } else if (parsed && Array.isArray(parsed.books)) {
+          books = parsed.books;
+          if (parsed.profile) { profile = parsed.profile; saveProfile(); }
+          if (Array.isArray(parsed.customShelves)) { customShelves = parsed.customShelves; saveShelves(); }
+        } else {
+          throw new Error('Invalid');
+        }
+        saveBooks();
+        closeModal('modalSettings');
+        render();
+        showToast('Restored ' + books.length + ' books!');
+      } catch (err) {
+        showToast('Invalid backup file.');
+      }
+    };
+    r.readAsText(file);
+  });
+
+  $('btnLoadSamples').addEventListener('click', loadSampleBooks);
+  $('btnClearAll').addEventListener('click', () => {
+    if (!confirm('Delete ALL books? Export a backup first!')) return;
+    books = [];
+    saveBooks();
+    closeModal('modalSettings');
+    render();
+    showToast('All books cleared.');
+  });
+
+  // Init
+  loadState();
+  applyTheme();
+  if (!profile || !profile.name) {
+    $('onboardingScreen').classList.add('open');
+  }
+  render();
+})();
+</script>
+</body>
+</html>
